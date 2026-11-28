@@ -1,0 +1,25 @@
+{
+  "id": "powered-usb3-hub-4-port",
+  "kind": "device",
+  "nodeId": "usbhub4",
+  "name": "Powered USB 3 hub (4-port)",
+  "sub": "generic self-powered hub",
+  "unverified": true,
+  "size": [400,150],
+  "cuts": [
+    [14,66,372,70]
+  ],
+  "hub": {"name":"USB 3 hub","ups":["usbhub4-2"],"downs":["usbhub4-3","usbhub4-4","usbhub4-5","usbhub4-6"],"usb2":false,"selection":"—","usbMap":{"1":"usbhub4-3","2":"usbhub4-4","3":"usbhub4-5","4":"usbhub4-6"}},
+  "dirGroups": [
+    {"ports":["usbhub4-2"],"up":true},
+    {"ports":["usbhub4-3","usbhub4-4","usbhub4-5","usbhub4-6"],"up":false}
+  ],
+  "ports": [
+    {"id":"usbhub4-1","label":"12V in","kind":"ac","x":44,"y":104,"dir":"up","sp":"Power adapter"},
+    {"id":"usbhub4-2","label":"USB up","kind":"usbB3","x":110,"y":104,"dir":"up","roles":["up"],"sp":"USB 3 upstream, to the computer"},
+    {"id":"usbhub4-3","label":"1","kind":"usbA3","x":176,"y":104,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"usbhub4-4","label":"2","kind":"usbA3","x":230,"y":104,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"usbhub4-5","label":"3","kind":"usbA3","x":284,"y":104,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"usbhub4-6","label":"4","kind":"usbA3","x":338,"y":104,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3 downstream"}
+  ]
+}

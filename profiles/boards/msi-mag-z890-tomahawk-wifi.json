@@ -1,0 +1,30 @@
+{
+  "id": "msi-mag-z890-tomahawk-wifi",
+  "kind": "board",
+  "nodeId": "pc",
+  "name": "PC · MSI MAG Z890 TOMAHAWK WIFI",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [590,215],
+  "cuts": [
+    [18,52,554,150]
+  ],
+  "match": {"manufacturer":"Micro-Star","product":"MAG Z890 TOMAHAWK WIFI"},
+  "ports": [
+    {"id":"mz890t-1","label":"Flash","kind":"btn","x":52,"y":76,"dir":"up","sp":"BIOS flashback button"},
+    {"id":"mz890t-2","label":"CMOS","kind":"btn","x":52,"y":120,"dir":"up","sp":"Clear CMOS button"},
+    {"id":"mz890t-3","label":"HDMI","kind":"hdmi","x":118,"y":76,"dir":"up","roles":["vout"],"sp":"HDMI (CPU graphics)","spec":{"video":"HDMI 2.1 (TMDS)","videoGbps":14.4}},
+    {"id":"mz890t-4","label":"USB4","kind":"usbC","x":184,"y":76,"dir":"up","roles":["host","vout"],"limit":3000,"sp":"USB4 40Gbps, DisplayPort out","spec":{"dataGbps":40,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":15}},
+    {"id":"mz890t-5","label":"USB4","kind":"usbC","x":184,"y":120,"dir":"up","roles":["host","vout"],"limit":3000,"sp":"USB4 40Gbps, DisplayPort out","spec":{"dataGbps":40,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":15}},
+    {"id":"mz890t-6","label":"10G","kind":"usbA3r","x":250,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"mz890t-7","label":"10G","kind":"usbA3r","x":250,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"mz890t-8","label":"5G","kind":"usbA3","x":316,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"mz890t-9","label":"5G","kind":"usbA3","x":316,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"mz890t-10","label":"LAN 5G","kind":"rj45","x":382,"y":76,"dir":"up","sp":"5 Gb Ethernet"},
+    {"id":"mz890t-11","label":"10G","kind":"usbA3r","x":382,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"mz890t-12","label":"Ant","kind":"sma","x":448,"y":76,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"mz890t-13","label":"Ant","kind":"sma","x":448,"y":120,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"mz890t-14","label":"Line out","kind":"jackG","x":514,"y":76,"dir":"up","roles":["aout"],"sp":"Line out"},
+    {"id":"mz890t-15","label":"Optical","kind":"btn","x":514,"y":120,"dir":"up","sp":"Optical S/PDIF out"}
+  ]
+}

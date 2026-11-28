@@ -1,0 +1,39 @@
+{
+  "id": "gigabyte-b650i-aorus-ultra",
+  "kind": "board",
+  "nodeId": "pc",
+  "name": "PC · B650I AORUS ULTRA",
+  "sub": "back panel, as in the manual",
+  "size": [640,300],
+  "cuts": [
+    [18,50,604,140]
+  ],
+  "match": {"manufacturer":"Gigabyte","product":"B650I AORUS ULTRA"},
+  "controllers": {"chipset":{"pci":"1022:43F7","bus":"Chipset","note":"AMD Promontory 21 (B650) USB 3.2"},"cpu0":{"pci":"1022:15B6","bus":"CPU","note":"Ryzen 7000/9000 USB 3.2 #1"},"cpu1":{"pci":"1022:15B7","bus":"CPU","note":"Ryzen 7000/9000 USB 3.2 #2"},"cpu2":{"pci":"1022:15B8","bus":"CPU","note":"Ryzen 7000/9000 USB 2.0"}},
+  "usbMap": {"chipset:4":{"s":"g1a"},"chipset:9":{"s":"g1a"},"chipset:11":{"s":"rz","ok":true},"chipset:12":{"s":"ite","ok":true},"cpu0:2":{"s":"alc","ok":true}},
+  "transparent": ["05E3:0608"],
+  "bluetooth": "rz",
+  "texts": [
+    {"x":18,"y":226,"text":"Inside the case"}
+  ],
+  "ports": [
+    {"id":"dp","label":"DP (a)","kind":"dp","x":62,"y":76,"dir":"up","roles":["vout"],"sp":"Radeon iGPU DisplayPort 1.4","spec":{"video":"DisplayPort 1.4 HBR3","videoGbps":25.92}},
+    {"id":"hdmi","label":"HDMI (b)","kind":"hdmi","x":62,"y":130,"dir":"up","roles":["vout"],"sp":"Radeon iGPU HDMI 2.1","spec":{"video":"HDMI 2.1 (TMDS)","videoGbps":14.4}},
+    {"id":"lineout","label":"Line out (k)","kind":"jackG","x":152,"y":70,"dir":"up","roles":["aout"],"sp":"Realtek ALC4080 line out"},
+    {"id":"g1a","label":"5G (c)","kind":"usbA3","x":152,"y":114,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3.2 Gen 1, 5 Gbps","bus":"Chipset"},
+    {"id":"g1b","label":"5G (c)","kind":"usbA3","x":152,"y":156,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3.2 Gen 1, 5 Gbps","bus":"Chipset"},
+    {"id":"micin","label":"Mic in (l)","kind":"jackP","x":240,"y":70,"dir":"up","roles":["ain"],"sp":"Realtek ALC4080 mic in"},
+    {"id":"u2a","label":"2.0 Q-Flash (d)","kind":"usbA2","x":240,"y":114,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0","bus":"Chipset","info":"Use this port for Q-Flash Plus BIOS updates."},
+    {"id":"u2b","label":"2.0 (e)","kind":"usbA2","x":240,"y":156,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0","bus":"Chipset"},
+    {"id":"usbc","label":"USB-C (f)","kind":"usbC","x":330,"y":156,"dir":"up","roles":["host","vout"],"limit":1500,"sp":"USB 3.2 Gen 2, 10 Gbps, DisplayPort out (iGPU)","bus":"CPU","spec":{"dataGbps":10,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":7.5}},
+    {"id":"lan","label":"LAN (g)","kind":"rj45","x":420,"y":74,"dir":"up","sp":"Intel I225-V 2.5GbE"},
+    {"id":"g2a","label":"10G (h)","kind":"usbA3r","x":420,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3.2 Gen 2, 10 Gbps (red)","bus":"CPU"},
+    {"id":"g2b","label":"10G (h)","kind":"usbA3r","x":420,"y":160,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3.2 Gen 2, 10 Gbps (red)","bus":"CPU"},
+    {"id":"qflash","label":"Q-Flash (i)","kind":"btn","x":500,"y":156,"dir":"up"},
+    {"id":"ant1","label":"Antenna (j)","kind":"sma","x":574,"y":76,"dir":"up"},
+    {"id":"ant2","label":"Antenna (j)","kind":"sma","x":574,"y":150,"dir":"up"},
+    {"id":"alc","label":"ALC4080 audio","kind":"chip","x":82,"y":254,"dir":"right"},
+    {"id":"ite","label":"ITE RGB","kind":"chip","x":232,"y":254,"dir":"right"},
+    {"id":"rz","label":"RZ616 Wi-Fi/BT","kind":"chip","x":382,"y":254,"dir":"right"}
+  ]
+}

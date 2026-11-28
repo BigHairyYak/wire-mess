@@ -1,0 +1,28 @@
+{
+  "id": "lg-34gp83a-b",
+  "kind": "monitor",
+  "nodeId": "lg34gp83a",
+  "name": "LG 34GP83A-B",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [552,172],
+  "cuts": [
+    [18,78,516,82]
+  ],
+  "native": {"w":3440,"h":1440,"hz":160,"bpp":24,"dsc":false},
+  "hub": {"name":"LG 34GP83A-B","ups":["lg34gp83a-5"],"downs":["lg34gp83a-6","lg34gp83a-7"],"usb2":false,"defaultUp":"lg34gp83a-5","selection":"USB selection"},
+  "dirGroups": [
+    {"ports":["lg34gp83a-5"],"up":true},
+    {"ports":["lg34gp83a-6","lg34gp83a-7"],"up":false}
+  ],
+  "ports": [
+    {"id":"lg34gp83a-1","label":"DC in","kind":"ac","x":46,"y":128,"dir":"down","sp":"Power adapter input"},
+    {"id":"lg34gp83a-2","label":"HDMI","kind":"hdmi","x":108,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.0","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"lg34gp83a-3","label":"HDMI","kind":"hdmi","x":170,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.0","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"lg34gp83a-4","label":"DP","kind":"dp","x":232,"y":128,"dir":"down","roles":["vin"],"sp":"DisplayPort 1.4","spec":{"video":"DisplayPort 1.4 HBR3","videoGbps":25.92}},
+    {"id":"lg34gp83a-5","label":"USB up","kind":"usbB3","x":294,"y":128,"dir":"down","roles":["up"],"sp":"USB 3 upstream"},
+    {"id":"lg34gp83a-6","label":"USB","kind":"usbA3","x":356,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"lg34gp83a-7","label":"USB","kind":"usbA3","x":418,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"lg34gp83a-8","label":"Audio","kind":"jackK","x":480,"y":128,"dir":"down","roles":["aout"],"sp":"3.5 mm audio out"}
+  ]
+}

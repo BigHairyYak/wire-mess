@@ -1,0 +1,34 @@
+{
+  "id": "asus-rog-strix-x670e-e-gaming-wifi",
+  "kind": "board",
+  "nodeId": "pc",
+  "name": "PC · ASUS ROG STRIX X670E-E GAMING WIFI",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [656,215],
+  "cuts": [
+    [18,52,620,150]
+  ],
+  "match": {"manufacturer":"ASUSTeK","product":"ROG STRIX X670E-E GAMING WIFI"},
+  "ports": [
+    {"id":"sx670e-1","label":"Flash","kind":"btn","x":52,"y":76,"dir":"up","sp":"BIOS flashback button"},
+    {"id":"sx670e-2","label":"CMOS","kind":"btn","x":52,"y":120,"dir":"up","sp":"Clear CMOS button"},
+    {"id":"sx670e-3","label":"HDMI","kind":"hdmi","x":118,"y":76,"dir":"up","roles":["vout"],"sp":"HDMI (CPU graphics)","spec":{"video":"HDMI 2.1 (TMDS)","videoGbps":14.4}},
+    {"id":"sx670e-4","label":"10G","kind":"usbA3r","x":184,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sx670e-5","label":"10G","kind":"usbA3r","x":184,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sx670e-6","label":"10G","kind":"usbA3r","x":250,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sx670e-7","label":"10G","kind":"usbA3r","x":250,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sx670e-8","label":"C 20G","kind":"usbC","x":316,"y":76,"dir":"up","roles":["host"],"limit":1500,"sp":"USB-C 20Gbps","spec":{"dataGbps":20}},
+    {"id":"sx670e-9","label":"10G","kind":"usbA3r","x":316,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sx670e-10","label":"USB4","kind":"usbC","x":382,"y":76,"dir":"up","roles":["host","vout"],"limit":3000,"sp":"USB4 40Gbps, DisplayPort out","spec":{"dataGbps":40,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":15}},
+    {"id":"sx670e-11","label":"USB4","kind":"usbC","x":382,"y":120,"dir":"up","roles":["host","vout"],"limit":3000,"sp":"USB4 40Gbps, DisplayPort out","spec":{"dataGbps":40,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":15}},
+    {"id":"sx670e-12","label":"LAN 2.5G","kind":"rj45","x":448,"y":76,"dir":"up","sp":"2.5 Gb Ethernet"},
+    {"id":"sx670e-13","label":"10G","kind":"usbA3r","x":448,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sx670e-14","label":"10G","kind":"usbA3r","x":448,"y":164,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sx670e-15","label":"Ant","kind":"sma","x":514,"y":76,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"sx670e-16","label":"Ant","kind":"sma","x":514,"y":120,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"sx670e-17","label":"Line out","kind":"jackG","x":580,"y":76,"dir":"up","roles":["aout"],"sp":"Line out"},
+    {"id":"sx670e-18","label":"Mic","kind":"jackP","x":580,"y":120,"dir":"up","roles":["ain"],"sp":"Mic in"},
+    {"id":"sx670e-19","label":"Optical","kind":"btn","x":580,"y":164,"dir":"up","sp":"Optical S/PDIF out"}
+  ]
+}

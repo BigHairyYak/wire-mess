@@ -1,0 +1,32 @@
+{
+  "id": "msi-pro-b650-p-wifi",
+  "kind": "board",
+  "nodeId": "pc",
+  "name": "PC · MSI PRO B650-P WIFI",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [590,215],
+  "cuts": [
+    [18,52,554,150]
+  ],
+  "match": {"manufacturer":"Micro-Star","product":"PRO B650-P WIFI"},
+  "ports": [
+    {"id":"mb650p-1","label":"2.0","kind":"usbA2","x":52,"y":76,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"mb650p-2","label":"2.0","kind":"usbA2","x":52,"y":120,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"mb650p-3","label":"HDMI","kind":"hdmi","x":118,"y":76,"dir":"up","roles":["vout"],"sp":"HDMI (CPU graphics)","spec":{"video":"HDMI 2.1 (TMDS)","videoGbps":14.4}},
+    {"id":"mb650p-4","label":"DP","kind":"dp","x":118,"y":120,"dir":"up","roles":["vout"],"sp":"DisplayPort (CPU graphics)","spec":{"video":"DisplayPort 1.4","videoGbps":25.92}},
+    {"id":"mb650p-5","label":"5G","kind":"usbA3","x":184,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"mb650p-6","label":"5G","kind":"usbA3","x":184,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"mb650p-7","label":"10G","kind":"usbA3r","x":250,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"mb650p-8","label":"10G","kind":"usbA3r","x":250,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"mb650p-9","label":"LAN 2.5G","kind":"rj45","x":316,"y":76,"dir":"up","sp":"2.5 Gb Ethernet"},
+    {"id":"mb650p-10","label":"5G","kind":"usbA3","x":316,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"mb650p-11","label":"C 10G","kind":"usbC","x":382,"y":76,"dir":"up","roles":["host"],"limit":1500,"sp":"USB-C 10Gbps","spec":{"dataGbps":10}},
+    {"id":"mb650p-12","label":"10G","kind":"usbA3r","x":382,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"mb650p-13","label":"Ant","kind":"sma","x":448,"y":76,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"mb650p-14","label":"Ant","kind":"sma","x":448,"y":120,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"mb650p-15","label":"Line out","kind":"jackG","x":514,"y":76,"dir":"up","roles":["aout"],"sp":"Line out"},
+    {"id":"mb650p-16","label":"Mic","kind":"jackP","x":514,"y":120,"dir":"up","roles":["ain"],"sp":"Mic in"},
+    {"id":"mb650p-17","label":"Line in","kind":"jackK","x":514,"y":164,"dir":"up","roles":["ain"],"sp":"Line in"}
+  ]
+}

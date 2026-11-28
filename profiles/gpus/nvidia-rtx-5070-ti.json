@@ -1,0 +1,18 @@
+{
+  "id": "nvidia-rtx-5070-ti",
+  "kind": "gpu",
+  "nodeId": "gpu",
+  "name": "RTX 5070 Ti",
+  "sub": "GPU bracket",
+  "size": [330,150],
+  "cuts": [
+    [16,80,298,56]
+  ],
+  "match": {"gpuName":"RTX 5070 Ti"},
+  "ports": [
+    {"id":"gdp1","label":"DP 1","kind":"dp","x":60,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 2.1b","spec":{"video":"DisplayPort 2.1b UHBR20","videoGbps":77.37}},
+    {"id":"gdp2","label":"DP 2","kind":"dp","x":132,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 2.1b","spec":{"video":"DisplayPort 2.1b UHBR20","videoGbps":77.37}},
+    {"id":"gdp3","label":"DP 3","kind":"dp","x":204,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 2.1b","spec":{"video":"DisplayPort 2.1b UHBR20","videoGbps":77.37}},
+    {"id":"ghdmi","label":"HDMI","kind":"hdmi","x":276,"y":106,"dir":"up","roles":["vout"],"sp":"HDMI 2.1b","spec":{"video":"HDMI 2.1b FRL","videoGbps":42.67}}
+  ]
+}

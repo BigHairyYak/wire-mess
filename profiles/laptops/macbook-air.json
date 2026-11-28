@@ -1,0 +1,17 @@
+{
+  "id": "macbook-air",
+  "kind": "laptop",
+  "nodeId": "mac",
+  "name": "MacBook Air",
+  "sub": "left side ports",
+  "size": [252,150],
+  "cuts": [
+    [10,80,132,56]
+  ],
+  "ports": [
+    {"id":"mms","label":"","kind":"magsafe","x":30,"y":106,"dir":"up","full":"MagSafe 3"},
+    {"id":"mtb1","label":"TB 1","kind":"tb","x":62,"y":106,"dir":"up","roles":["host","vout"],"limit":3000,"sp":"Thunderbolt / USB 4, left rear","spec":{"dataGbps":40,"video":"DisplayPort 1.4 over USB-C","videoGbps":25.92,"powerOutW":15,"powerInW":100}},
+    {"id":"mtb2","label":"TB 2","kind":"tb","x":94,"y":106,"dir":"up","roles":["host","vout"],"limit":3000,"sp":"Thunderbolt / USB 4, left front","spec":{"dataGbps":40,"video":"DisplayPort 1.4 over USB-C","videoGbps":25.92,"powerOutW":15,"powerInW":100}},
+    {"id":"mjack","label":"3.5","kind":"jackK","x":126,"y":106,"dir":"up","roles":["aout","ain"],"sp":"3.5 mm headset jack","full":"Headphone jack"}
+  ]
+}

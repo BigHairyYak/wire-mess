@@ -1,0 +1,21 @@
+{
+  "id": "asus-tuf-gaming-vg27aq",
+  "kind": "monitor",
+  "nodeId": "vg27aq",
+  "name": "ASUS TUF Gaming VG27AQ",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [420,172],
+  "cuts": [
+    [18,78,384,82]
+  ],
+  "match": {"name":"VG27AQ"},
+  "native": {"w":2560,"h":1440,"hz":165,"bpp":24,"dsc":false},
+  "ports": [
+    {"id":"vg27aq-1","label":"DC in","kind":"ac","x":46,"y":128,"dir":"down","sp":"Power adapter input"},
+    {"id":"vg27aq-2","label":"HDMI","kind":"hdmi","x":108,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.0","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"vg27aq-3","label":"HDMI","kind":"hdmi","x":170,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.0","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"vg27aq-4","label":"DP","kind":"dp","x":232,"y":128,"dir":"down","roles":["vin"],"sp":"DisplayPort 1.2","spec":{"video":"DisplayPort 1.2 HBR2","videoGbps":17.28}},
+    {"id":"vg27aq-5","label":"Audio","kind":"jackK","x":294,"y":128,"dir":"down","roles":["aout"],"sp":"3.5 mm audio out"}
+  ]
+}

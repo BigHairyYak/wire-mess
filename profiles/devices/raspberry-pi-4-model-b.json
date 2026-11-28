@@ -1,0 +1,23 @@
+{
+  "id": "raspberry-pi-4-model-b",
+  "kind": "device",
+  "nodeId": "rpi4",
+  "name": "Raspberry Pi 4 Model B",
+  "sub": "single-board computer; layout approximate",
+  "unverified": true,
+  "size": [482,150],
+  "cuts": [
+    [14,66,454,70]
+  ],
+  "ports": [
+    {"id":"rpi4-1","label":"USB-C power","kind":"usbC","x":50,"y":104,"dir":"up","roles":["pin"],"sp":"Power input, needs 15 W","spec":{"powerInW":15}},
+    {"id":"rpi4-2","label":"HDMI 0","kind":"hdmi","x":120,"y":104,"dir":"up","roles":["vout"],"sp":"micro HDMI out","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"rpi4-3","label":"HDMI 1","kind":"hdmi","x":186,"y":104,"dir":"up","roles":["vout"],"sp":"micro HDMI out","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"rpi4-4","label":"Audio","kind":"jackK","x":252,"y":104,"dir":"up","roles":["aout"],"sp":"3.5 mm audio/composite out"},
+    {"id":"rpi4-5","label":"","kind":"usbA3","x":312,"y":92,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3.0 (the board's USB ports share about 1.6 A)"},
+    {"id":"rpi4-6","label":"USB 3","kind":"usbA3","x":312,"y":124,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3.0"},
+    {"id":"rpi4-7","label":"","kind":"usbA2","x":372,"y":92,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"rpi4-8","label":"USB 2","kind":"usbA2","x":372,"y":124,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"rpi4-9","label":"LAN","kind":"rj45","x":436,"y":108,"dir":"up","sp":"Gigabit Ethernet"}
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "asus-tuf-gaming-b550-plus",
+  "kind": "board",
+  "nodeId": "pc",
+  "name": "PC · ASUS TUF GAMING B550-PLUS",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [524,215],
+  "cuts": [
+    [18,52,488,150]
+  ],
+  "match": {"manufacturer":"ASUSTeK","product":"TUF GAMING B550-PLUS"},
+  "ports": [
+    {"id":"tb550-1","label":"Flash","kind":"btn","x":52,"y":76,"dir":"up","sp":"BIOS flashback button"},
+    {"id":"tb550-2","label":"2.0","kind":"usbA2","x":118,"y":76,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"tb550-3","label":"2.0","kind":"usbA2","x":118,"y":120,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"tb550-4","label":"HDMI","kind":"hdmi","x":184,"y":76,"dir":"up","roles":["vout"],"sp":"HDMI (CPU graphics)","spec":{"video":"HDMI 2.1 (TMDS)","videoGbps":14.4}},
+    {"id":"tb550-5","label":"DP","kind":"dp","x":184,"y":120,"dir":"up","roles":["vout"],"sp":"DisplayPort (CPU graphics)","spec":{"video":"DisplayPort 1.4","videoGbps":25.92}},
+    {"id":"tb550-6","label":"5G","kind":"usbA3","x":250,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"tb550-7","label":"5G","kind":"usbA3","x":250,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"tb550-8","label":"10G","kind":"usbA3r","x":316,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"tb550-9","label":"C 10G","kind":"usbC","x":316,"y":120,"dir":"up","roles":["host"],"limit":1500,"sp":"USB-C 10Gbps","spec":{"dataGbps":10}},
+    {"id":"tb550-10","label":"LAN 2.5G","kind":"rj45","x":382,"y":76,"dir":"up","sp":"2.5 Gb Ethernet"},
+    {"id":"tb550-11","label":"5G","kind":"usbA3","x":382,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"tb550-12","label":"5G","kind":"usbA3","x":382,"y":164,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"tb550-13","label":"Line out","kind":"jackG","x":448,"y":76,"dir":"up","roles":["aout"],"sp":"Line out"},
+    {"id":"tb550-14","label":"Mic","kind":"jackP","x":448,"y":120,"dir":"up","roles":["ain"],"sp":"Mic in"},
+    {"id":"tb550-15","label":"Line in","kind":"jackK","x":448,"y":164,"dir":"up","roles":["ain"],"sp":"Line in"}
+  ]
+}

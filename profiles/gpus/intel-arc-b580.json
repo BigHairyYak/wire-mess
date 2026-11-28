@@ -1,0 +1,19 @@
+{
+  "id": "intel-arc-b580",
+  "kind": "gpu",
+  "nodeId": "gpu",
+  "name": "Intel Arc B580",
+  "sub": "typical layout; brackets differ by maker",
+  "unverified": true,
+  "size": [330,150],
+  "cuts": [
+    [16,80,298,56]
+  ],
+  "match": {"gpuName":"B580"},
+  "ports": [
+    {"id":"gdp1","label":"DP 1","kind":"dp","x":60,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 2.1","spec":{"video":"DisplayPort 2.1 UHBR13.5","videoGbps":52.36}},
+    {"id":"gdp2","label":"DP 2","kind":"dp","x":132,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 2.1","spec":{"video":"DisplayPort 2.1 UHBR13.5","videoGbps":52.36}},
+    {"id":"gdp3","label":"DP 3","kind":"dp","x":204,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 2.1","spec":{"video":"DisplayPort 2.1 UHBR13.5","videoGbps":52.36}},
+    {"id":"ghdmi","label":"HDMI","kind":"hdmi","x":276,"y":106,"dir":"up","roles":["vout"],"sp":"HDMI 2.1","spec":{"video":"HDMI 2.1 FRL","videoGbps":42.67}}
+  ]
+}

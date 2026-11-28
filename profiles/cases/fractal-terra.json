@@ -1,0 +1,15 @@
+{
+  "id": "fractal-terra",
+  "kind": "case",
+  "nodeId": "front",
+  "name": "Fractal Terra",
+  "sub": "case front",
+  "size": [160,150],
+  "cuts": [
+    [12,80,136,56]
+  ],
+  "ports": [
+    {"id":"fa","label":"USB-A 5G","kind":"usbA3","x":45,"y":106,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3.2 Gen 1 (front header)","bus":"Chipset"},
+    {"id":"fc","label":"USB-C 20G","kind":"usbC","x":118,"y":106,"dir":"up","roles":["host"],"limit":1500,"sp":"USB 3.2 Gen 2x2 (front header)","bus":"Chipset","spec":{"dataGbps":20,"powerOutW":7.5}}
+  ]
+}

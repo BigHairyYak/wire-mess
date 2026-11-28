@@ -1,0 +1,21 @@
+{
+  "id": "aoc-24g2",
+  "kind": "monitor",
+  "nodeId": "aoc24g2",
+  "name": "AOC 24G2",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [420,172],
+  "cuts": [
+    [18,78,384,82]
+  ],
+  "match": {"name":"24G2"},
+  "native": {"w":1920,"h":1080,"hz":144,"bpp":24,"dsc":false},
+  "ports": [
+    {"id":"aoc24g2-1","label":"DC in","kind":"ac","x":46,"y":128,"dir":"down","sp":"Power adapter input"},
+    {"id":"aoc24g2-2","label":"HDMI","kind":"hdmi","x":108,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 1.4","spec":{"video":"HDMI 1.4","videoGbps":8.16}},
+    {"id":"aoc24g2-3","label":"HDMI","kind":"hdmi","x":170,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 1.4","spec":{"video":"HDMI 1.4","videoGbps":8.16}},
+    {"id":"aoc24g2-4","label":"DP","kind":"dp","x":232,"y":128,"dir":"down","roles":["vin"],"sp":"DisplayPort 1.2","spec":{"video":"DisplayPort 1.2 HBR2","videoGbps":17.28}},
+    {"id":"aoc24g2-5","label":"Audio","kind":"jackK","x":294,"y":128,"dir":"down","roles":["aout"],"sp":"3.5 mm audio out"}
+  ]
+}

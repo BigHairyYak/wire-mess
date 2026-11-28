@@ -1,0 +1,35 @@
+{
+  "id": "dell-u3423we",
+  "kind": "monitor",
+  "nodeId": "u3423we",
+  "name": "Dell U3423WE",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [924,172],
+  "cuts": [
+    [18,78,888,82]
+  ],
+  "match": {"name":"U3423WE"},
+  "native": {"w":3440,"h":1440,"hz":60,"bpp":30,"dsc":false},
+  "hub": {"name":"Dell U3423WE","ups":["u3423we-6","u3423we-7"],"downs":["u3423we-10","u3423we-11","u3423we-12","u3423we-13","u3423we-14"],"usb2":false,"defaultUp":"u3423we-6","selection":"USB selection"},
+  "dirGroups": [
+    {"ports":["u3423we-6","u3423we-7"],"up":true},
+    {"ports":["u3423we-10","u3423we-11","u3423we-12","u3423we-13","u3423we-14"],"up":false}
+  ],
+  "ports": [
+    {"id":"u3423we-1","label":"Power","kind":"ac","x":46,"y":128,"dir":"down","sp":"AC power"},
+    {"id":"u3423we-2","label":"HDMI","kind":"hdmi","x":108,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.0","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"u3423we-3","label":"HDMI","kind":"hdmi","x":170,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.0","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"u3423we-4","label":"DP","kind":"dp","x":232,"y":128,"dir":"down","roles":["vin"],"sp":"DisplayPort 1.4","spec":{"video":"DisplayPort 1.4 HBR3","videoGbps":25.92}},
+    {"id":"u3423we-5","label":"DP out","kind":"dp","x":294,"y":128,"dir":"down","roles":["vout"],"sp":"DisplayPort out (MST daisy chain)","spec":{"video":"DisplayPort 1.4 MST out","videoGbps":25.92}},
+    {"id":"u3423we-6","label":"USB-C 90W","kind":"usbC","x":356,"y":128,"dir":"down","roles":["up","vin"],"sp":"USB-C in: DisplayPort Alt Mode video, USB upstream, up to 90 W charging out","spec":{"dataGbps":0.48,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":90}},
+    {"id":"u3423we-7","label":"USB-C up","kind":"usbC","x":418,"y":128,"dir":"down","roles":["up"],"sp":"USB-C upstream (data only)","spec":{"dataGbps":5}},
+    {"id":"u3423we-8","label":"LAN","kind":"rj45","x":480,"y":128,"dir":"down","sp":"Ethernet (through the monitor's USB-C/USB connection)"},
+    {"id":"u3423we-9","label":"Audio","kind":"jackK","x":542,"y":128,"dir":"down","roles":["aout"],"sp":"3.5 mm audio out"},
+    {"id":"u3423we-10","label":"USB","kind":"usbA3","x":604,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"u3423we-11","label":"USB","kind":"usbA3","x":666,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"u3423we-12","label":"USB","kind":"usbA3","x":728,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"u3423we-13","label":"USB","kind":"usbA3","x":790,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"u3423we-14","label":"USB-C","kind":"usbC","x":852,"y":128,"dir":"down","roles":["host"],"limit":3000,"sp":"USB-C downstream (15 W)","spec":{"dataGbps":5,"powerOutW":15}}
+  ]
+}

@@ -1,0 +1,38 @@
+# Wire Mess
+
+A live map of what's plugged into what on a Windows desk: the PC's back panel, GPU, case front, two monitors' port panels and a MacBook, with the cables between them. Native app (C# / Avalonia), one self-contained exe, no browser engine.
+
+- **Live USB tree:** which device sits on which hub port, its speed and declared power draw. Updates within about a second of a plug or unplug.
+- **Checks:** per-port power against USB limits, monitor-hub totals, shared USB 2 links, wireless-receiver neighbours, loops, hub depth, video cable mismatches.
+- **Direction markings:** ▲ upstream ports (cable to a computer) and ▼ downstream ports (plug devices in); arrows on cables point from the computer toward the device.
+- **Drag to re-cable:** move a cable end, place a device on the socket it's really in, or start a new cable from an empty socket. Every change shows its warnings before it's saved; Undo is there.
+
+Hardware is described by **profiles** in [`profiles/`](profiles/README.md): one data file per motherboard, graphics card, case, monitor and laptop, matched automatically to what the PC reports where possible. The built-in set covers the original desk: Gigabyte B650I AORUS ULTRA, RTX 5070 Ti, Fractal Terra, Dell U4919DW, MSI MPG 491CQP, MacBook Pro and Air. Adding hardware means adding a profile, not changing code.
+
+Planned work is in [TODO.md](TODO.md): daisy-chain planning, and power, bandwidth and hub optimisation.
+
+## Use
+
+Run `dist\Wire Mess.exe` (right-click → **Pin to taskbar**). The layout is saved in `%APPDATA%\Wire Mess\layout.json`.
+
+### Sharing
+
+`Wire Mess.exe` runs on any 64-bit Windows 10 or 11 PC with nothing installed. Copy it over and run it. Each person's layout lives in their own `%APPDATA%`, so nothing about your desk travels with the exe. On their machine, hardware with a profile is drawn from it, and anything else gets the generic view built from what Windows reports. The exe isn't code-signed, so the first run shows Windows SmartScreen ("Windows protected your PC": **More info → Run anyway**), and some antivirus tools may be wary of an unsigned, newly built exe.
+
+## Build
+
+```powershell
+.\build.ps1
+```
+
+Needs the .NET 10 SDK. See [docs/build.md](docs/build.md) for flags (`--dump`, `--selftest`, `--shot`) and [docs/](docs/README.md) for how it works.
+
+## Branches
+
+`master` is the release branch: builds that get shared are made from it, and it's the branch to fork from. Day-to-day work happens on other branches and is merged into `master` when it's ready to ship.
+
+`legacy/web/` holds the previous Python + HTML version (Edge app window), kept for reference.
+
+## Licence
+
+MIT: see [LICENSE](LICENSE). You're free to use, change and share Wire Mess, including in your own projects, as long as the copyright notice comes along.

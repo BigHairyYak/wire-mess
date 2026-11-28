@@ -1,0 +1,33 @@
+{
+  "id": "asus-rog-strix-z790-e-gaming-wifi",
+  "kind": "board",
+  "nodeId": "pc",
+  "name": "PC · ASUS ROG STRIX Z790-E GAMING WIFI",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [590,215],
+  "cuts": [
+    [18,52,554,150]
+  ],
+  "match": {"manufacturer":"ASUSTeK","product":"ROG STRIX Z790-E GAMING WIFI"},
+  "ports": [
+    {"id":"sz790e-1","label":"Flash","kind":"btn","x":52,"y":76,"dir":"up","sp":"BIOS flashback button"},
+    {"id":"sz790e-2","label":"CMOS","kind":"btn","x":52,"y":120,"dir":"up","sp":"Clear CMOS button"},
+    {"id":"sz790e-3","label":"HDMI","kind":"hdmi","x":118,"y":76,"dir":"up","roles":["vout"],"sp":"HDMI (CPU graphics)","spec":{"video":"HDMI 2.1 (TMDS)","videoGbps":14.4}},
+    {"id":"sz790e-4","label":"DP","kind":"dp","x":118,"y":120,"dir":"up","roles":["vout"],"sp":"DisplayPort (CPU graphics)","spec":{"video":"DisplayPort 1.4","videoGbps":25.92}},
+    {"id":"sz790e-5","label":"C 20G","kind":"usbC","x":184,"y":76,"dir":"up","roles":["host"],"limit":1500,"sp":"USB-C 20Gbps","spec":{"dataGbps":20}},
+    {"id":"sz790e-6","label":"C 10G","kind":"usbC","x":184,"y":120,"dir":"up","roles":["host"],"limit":1500,"sp":"USB-C 10Gbps","spec":{"dataGbps":10}},
+    {"id":"sz790e-7","label":"10G","kind":"usbA3r","x":250,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sz790e-8","label":"10G","kind":"usbA3r","x":250,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sz790e-9","label":"10G","kind":"usbA3r","x":316,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sz790e-10","label":"10G","kind":"usbA3r","x":316,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sz790e-11","label":"LAN 2.5G","kind":"rj45","x":382,"y":76,"dir":"up","sp":"2.5 Gb Ethernet"},
+    {"id":"sz790e-12","label":"10G","kind":"usbA3r","x":382,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sz790e-13","label":"10G","kind":"usbA3r","x":382,"y":164,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sz790e-14","label":"Ant","kind":"sma","x":448,"y":76,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"sz790e-15","label":"Ant","kind":"sma","x":448,"y":120,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"sz790e-16","label":"Line out","kind":"jackG","x":514,"y":76,"dir":"up","roles":["aout"],"sp":"Line out"},
+    {"id":"sz790e-17","label":"Mic","kind":"jackP","x":514,"y":120,"dir":"up","roles":["ain"],"sp":"Mic in"},
+    {"id":"sz790e-18","label":"Optical","kind":"btn","x":514,"y":164,"dir":"up","sp":"Optical S/PDIF out"}
+  ]
+}

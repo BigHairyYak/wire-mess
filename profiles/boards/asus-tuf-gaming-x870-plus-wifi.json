@@ -1,0 +1,31 @@
+{
+  "id": "asus-tuf-gaming-x870-plus-wifi",
+  "kind": "board",
+  "nodeId": "pc",
+  "name": "PC · ASUS TUF GAMING X870-PLUS WIFI",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [656,215],
+  "cuts": [
+    [18,52,620,150]
+  ],
+  "match": {"manufacturer":"ASUSTeK","product":"TUF GAMING X870-PLUS WIFI"},
+  "ports": [
+    {"id":"tx870-1","label":"Flash","kind":"btn","x":52,"y":76,"dir":"up","sp":"BIOS flashback button"},
+    {"id":"tx870-2","label":"HDMI","kind":"hdmi","x":118,"y":76,"dir":"up","roles":["vout"],"sp":"HDMI (CPU graphics)","spec":{"video":"HDMI 2.1 (TMDS)","videoGbps":14.4}},
+    {"id":"tx870-3","label":"USB4","kind":"usbC","x":184,"y":76,"dir":"up","roles":["host","vout"],"limit":3000,"sp":"USB4 40Gbps, DisplayPort out","spec":{"dataGbps":40,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":15}},
+    {"id":"tx870-4","label":"USB4","kind":"usbC","x":184,"y":120,"dir":"up","roles":["host","vout"],"limit":3000,"sp":"USB4 40Gbps, DisplayPort out","spec":{"dataGbps":40,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":15}},
+    {"id":"tx870-5","label":"10G","kind":"usbA3r","x":250,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"tx870-6","label":"10G","kind":"usbA3r","x":250,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"tx870-7","label":"5G","kind":"usbA3","x":316,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"tx870-8","label":"5G","kind":"usbA3","x":316,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"tx870-9","label":"LAN 2.5G","kind":"rj45","x":382,"y":76,"dir":"up","sp":"2.5 Gb Ethernet"},
+    {"id":"tx870-10","label":"5G","kind":"usbA3","x":382,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"tx870-11","label":"2.0","kind":"usbA2","x":448,"y":76,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"tx870-12","label":"2.0","kind":"usbA2","x":448,"y":120,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"tx870-13","label":"Ant","kind":"sma","x":514,"y":76,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"tx870-14","label":"Ant","kind":"sma","x":514,"y":120,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"tx870-15","label":"Line out","kind":"jackG","x":580,"y":76,"dir":"up","roles":["aout"],"sp":"Line out"},
+    {"id":"tx870-16","label":"Mic","kind":"jackP","x":580,"y":120,"dir":"up","roles":["ain"],"sp":"Mic in"}
+  ]
+}

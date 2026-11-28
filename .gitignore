@@ -1,0 +1,21 @@
+# .NET build output
+bin/
+obj/
+dist/
+*.user
+.vs/
+
+# Legacy web version
+legacy/web/.venv/
+legacy/web/build/
+legacy/web/dist/
+__pycache__/
+*.spec
+
+# Per-machine data (device serials, the user's cable layout)
+layout.json
+snapshot.json
+*.log
+
+# Replaced exes left by build.ps1 while the app was running
+*.old-*.exe

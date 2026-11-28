@@ -1,0 +1,22 @@
+{
+  "id": "raspberry-pi-5",
+  "kind": "device",
+  "nodeId": "rpi5",
+  "name": "Raspberry Pi 5",
+  "sub": "single-board computer; layout approximate",
+  "unverified": true,
+  "size": [422,150],
+  "cuts": [
+    [14,66,394,70]
+  ],
+  "ports": [
+    {"id":"rpi5-1","label":"USB-C power","kind":"usbC","x":50,"y":104,"dir":"up","roles":["pin"],"sp":"Power input, needs 27 W","spec":{"powerInW":27}},
+    {"id":"rpi5-2","label":"HDMI 0","kind":"hdmi","x":120,"y":104,"dir":"up","roles":["vout"],"sp":"micro HDMI out","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"rpi5-3","label":"HDMI 1","kind":"hdmi","x":186,"y":104,"dir":"up","roles":["vout"],"sp":"micro HDMI out","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"rpi5-5","label":"","kind":"usbA3","x":252,"y":92,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3.0 (the board's USB ports share about 1.6 A)"},
+    {"id":"rpi5-6","label":"USB 3","kind":"usbA3","x":252,"y":124,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3.0"},
+    {"id":"rpi5-7","label":"","kind":"usbA2","x":312,"y":92,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"rpi5-8","label":"USB 2","kind":"usbA2","x":312,"y":124,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"rpi5-9","label":"LAN","kind":"rj45","x":376,"y":108,"dir":"up","sp":"Gigabit Ethernet"}
+  ]
+}

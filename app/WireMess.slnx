@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WireMess.Core/WireMess.Core.csproj" />
+    <Project Path="src/WireMess/WireMess.csproj" />
+  </Folder>
+</Solution>

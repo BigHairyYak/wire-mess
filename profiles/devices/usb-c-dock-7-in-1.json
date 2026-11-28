@@ -1,0 +1,26 @@
+{
+  "id": "usb-c-dock-7-in-1",
+  "kind": "device",
+  "nodeId": "usbcdock",
+  "name": "USB-C dock (7-in-1)",
+  "sub": "generic travel dock",
+  "unverified": true,
+  "size": [450,150],
+  "cuts": [
+    [14,66,422,70]
+  ],
+  "hub": {"name":"USB-C dock","ups":["usbcdock-1"],"downs":["usbcdock-4","usbcdock-5","usbcdock-6"],"usb2":false,"selection":"—","usbMap":{"1":"usbcdock-4","2":"usbcdock-5","3":"usbcdock-6"}},
+  "dirGroups": [
+    {"ports":["usbcdock-1"],"up":true},
+    {"ports":["usbcdock-4","usbcdock-5","usbcdock-6"],"up":false}
+  ],
+  "ports": [
+    {"id":"usbcdock-1","label":"Host","kind":"usbC","x":44,"y":104,"dir":"up","roles":["up"],"sp":"USB-C to the laptop: USB and the HDMI picture","spec":{"dataGbps":10,"powerOutW":85}},
+    {"id":"usbcdock-2","label":"PD in","kind":"usbC","x":104,"y":104,"dir":"up","roles":["pin"],"sp":"Charger input, passed through to the laptop","spec":{"powerInW":100}},
+    {"id":"usbcdock-3","label":"HDMI","kind":"hdmi","x":168,"y":104,"dir":"up","roles":["vout"],"sp":"HDMI out (from the laptop's DisplayPort Alt Mode)","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"usbcdock-4","label":"1","kind":"usbA3","x":232,"y":104,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"usbcdock-5","label":"2","kind":"usbA3","x":286,"y":104,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"usbcdock-6","label":"3","kind":"usbA3","x":340,"y":104,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"usbcdock-7","label":"LAN","kind":"rj45","x":400,"y":104,"dir":"up","sp":"Gigabit Ethernet"}
+  ]
+}

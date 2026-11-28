@@ -1,0 +1,31 @@
+{
+  "id": "msi-mpg-491cqp",
+  "kind": "monitor",
+  "nodeId": "msi",
+  "name": "MSI MPG 491CQP",
+  "sub": "rear ports, as in the manual",
+  "size": [570,172],
+  "cuts": [
+    [18,78,56,82],
+    [88,78,468,82]
+  ],
+  "match": {"edidMfg":"MSI","edidCode":"3FA8","name":"491C"},
+  "native": {"w":5120,"h":1440,"hz":144,"bpp":30,"dsc":true},
+  "hub": {"name":"MSI MPG 491CQP","ups":["mub","mc"],"downs":["ma1","ma2"],"usb2":true,"defaultUp":"mub","selection":"KVM","ids":["2109:2211"],"transparent":[],"ignore":["1462:3FA4"],"usbMap":{"1":"ma1","2":"ma2"}},
+  "dirGroups": [
+    {"ports":["mc"],"up":true},
+    {"ports":["ma1"],"up":false},
+    {"ports":["mub"],"up":true}
+  ],
+  "ports": [
+    {"id":"mpow","label":"Power","kind":"ac","x":46,"y":128,"dir":"down"},
+    {"id":"mh1","label":"HDMI (6)","kind":"hdmi","x":135,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.1 with CEC","spec":{"video":"HDMI 2.1 FRL","videoGbps":42.67,"dsc":true}},
+    {"id":"mh2","label":"HDMI (7)","kind":"hdmi","x":210,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.1","spec":{"video":"HDMI 2.1 FRL","videoGbps":42.67,"dsc":true}},
+    {"id":"mdp","label":"DP (8)","kind":"dp","x":285,"y":128,"dir":"down","roles":["vin"],"sp":"DisplayPort 1.4a","spec":{"video":"DisplayPort 1.4a HBR3","videoGbps":25.92,"dsc":true}},
+    {"id":"mc","label":"USB-C (9)","kind":"usbC","x":350,"y":128,"dir":"down","roles":["up","vin"],"sp":"DP Alt Mode video in, USB 2.0 upstream, up to 90 W charging out","spec":{"dataGbps":0.48,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":90,"dsc":true}},
+    {"id":"ma1","label":"USB-A (10)","kind":"usbA2","x":410,"y":112,"dir":"down","roles":["host"],"limit":500,"sp":"USB 2.0 downstream, upper","full":"USB-A (10) upper"},
+    {"id":"ma2","label":"","kind":"usbA2","x":410,"y":142,"dir":"down","roles":["host"],"limit":500,"sp":"USB 2.0 downstream, lower","full":"USB-A (10) lower"},
+    {"id":"mub","label":"USB-B (11)","kind":"usbB2","x":467,"y":128,"dir":"down","roles":["up"],"sp":"USB 2.0 upstream"},
+    {"id":"mhp","label":"Phones (12)","kind":"jackK","x":530,"y":128,"dir":"down","roles":["aout"],"sp":"3.5 mm headphone out"}
+  ]
+}

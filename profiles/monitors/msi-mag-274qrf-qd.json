@@ -1,0 +1,30 @@
+{
+  "id": "msi-mag-274qrf-qd",
+  "kind": "monitor",
+  "nodeId": "mag274qrf",
+  "name": "MSI MAG 274QRF-QD",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [614,172],
+  "cuts": [
+    [18,78,578,82]
+  ],
+  "match": {"name":"MAG274QRF-QD"},
+  "native": {"w":2560,"h":1440,"hz":165,"bpp":24,"dsc":false},
+  "hub": {"name":"MSI MAG 274QRF-QD","ups":["mag274qrf-5","mag274qrf-6"],"downs":["mag274qrf-7","mag274qrf-8"],"usb2":true,"defaultUp":"mag274qrf-6","selection":"USB selection"},
+  "dirGroups": [
+    {"ports":["mag274qrf-5","mag274qrf-6"],"up":true},
+    {"ports":["mag274qrf-7","mag274qrf-8"],"up":false}
+  ],
+  "ports": [
+    {"id":"mag274qrf-1","label":"DC in","kind":"ac","x":46,"y":128,"dir":"down","sp":"Power adapter input"},
+    {"id":"mag274qrf-2","label":"HDMI","kind":"hdmi","x":108,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.0","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"mag274qrf-3","label":"HDMI","kind":"hdmi","x":170,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.0","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"mag274qrf-4","label":"DP","kind":"dp","x":232,"y":128,"dir":"down","roles":["vin"],"sp":"DisplayPort 1.2","spec":{"video":"DisplayPort 1.2 HBR2","videoGbps":17.28}},
+    {"id":"mag274qrf-5","label":"USB-C 15W","kind":"usbC","x":294,"y":128,"dir":"down","roles":["up","vin"],"sp":"USB-C in: DisplayPort Alt Mode video, USB upstream, up to 15 W charging out","spec":{"dataGbps":0.48,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":15}},
+    {"id":"mag274qrf-6","label":"USB up","kind":"usbB2","x":356,"y":128,"dir":"down","roles":["up"],"sp":"USB 2.0 upstream"},
+    {"id":"mag274qrf-7","label":"USB","kind":"usbA2","x":418,"y":128,"dir":"down","roles":["host"],"limit":500,"sp":"USB 2.0 downstream"},
+    {"id":"mag274qrf-8","label":"USB","kind":"usbA2","x":480,"y":128,"dir":"down","roles":["host"],"limit":500,"sp":"USB 2.0 downstream"},
+    {"id":"mag274qrf-9","label":"Audio","kind":"jackK","x":542,"y":128,"dir":"down","roles":["aout"],"sp":"3.5 mm audio out"}
+  ]
+}

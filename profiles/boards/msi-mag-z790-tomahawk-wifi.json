@@ -1,0 +1,34 @@
+{
+  "id": "msi-mag-z790-tomahawk-wifi",
+  "kind": "board",
+  "nodeId": "pc",
+  "name": "PC · MSI MAG Z790 TOMAHAWK WIFI",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [656,215],
+  "cuts": [
+    [18,52,620,150]
+  ],
+  "match": {"manufacturer":"Micro-Star","product":"MAG Z790 TOMAHAWK WIFI"},
+  "ports": [
+    {"id":"mz790t-1","label":"Flash","kind":"btn","x":52,"y":76,"dir":"up","sp":"BIOS flashback button"},
+    {"id":"mz790t-2","label":"CMOS","kind":"btn","x":52,"y":120,"dir":"up","sp":"Clear CMOS button"},
+    {"id":"mz790t-3","label":"2.0","kind":"usbA2","x":118,"y":76,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"mz790t-4","label":"2.0","kind":"usbA2","x":118,"y":120,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"mz790t-5","label":"HDMI","kind":"hdmi","x":184,"y":76,"dir":"up","roles":["vout"],"sp":"HDMI (CPU graphics)","spec":{"video":"HDMI 2.1 (TMDS)","videoGbps":14.4}},
+    {"id":"mz790t-6","label":"DP","kind":"dp","x":184,"y":120,"dir":"up","roles":["vout"],"sp":"DisplayPort (CPU graphics)","spec":{"video":"DisplayPort 1.4","videoGbps":25.92}},
+    {"id":"mz790t-7","label":"5G","kind":"usbA3","x":250,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"mz790t-8","label":"5G","kind":"usbA3","x":250,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"mz790t-9","label":"10G","kind":"usbA3r","x":316,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"mz790t-10","label":"10G","kind":"usbA3r","x":316,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"mz790t-11","label":"LAN 2.5G","kind":"rj45","x":382,"y":76,"dir":"up","sp":"2.5 Gb Ethernet"},
+    {"id":"mz790t-12","label":"10G","kind":"usbA3r","x":382,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"mz790t-13","label":"C 20G","kind":"usbC","x":448,"y":76,"dir":"up","roles":["host"],"limit":1500,"sp":"USB-C 20Gbps","spec":{"dataGbps":20}},
+    {"id":"mz790t-14","label":"10G","kind":"usbA3r","x":448,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"mz790t-15","label":"Ant","kind":"sma","x":514,"y":76,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"mz790t-16","label":"Ant","kind":"sma","x":514,"y":120,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"mz790t-17","label":"Line out","kind":"jackG","x":580,"y":76,"dir":"up","roles":["aout"],"sp":"Line out"},
+    {"id":"mz790t-18","label":"Mic","kind":"jackP","x":580,"y":120,"dir":"up","roles":["ain"],"sp":"Mic in"},
+    {"id":"mz790t-19","label":"Optical","kind":"btn","x":580,"y":164,"dir":"up","sp":"Optical S/PDIF out"}
+  ]
+}

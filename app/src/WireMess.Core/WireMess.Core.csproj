@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- Built-in hardware profiles (repo /profiles), embedded as profiles/<dir>/<file>.json -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\profiles\**\*.json" LogicalName="profiles/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

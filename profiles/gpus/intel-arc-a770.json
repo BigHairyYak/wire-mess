@@ -1,0 +1,19 @@
+{
+  "id": "intel-arc-a770",
+  "kind": "gpu",
+  "nodeId": "gpu",
+  "name": "Intel Arc A770 / A750",
+  "sub": "typical layout; brackets differ by maker",
+  "unverified": true,
+  "size": [330,150],
+  "cuts": [
+    [16,80,298,56]
+  ],
+  "match": {"gpuName":"Arc(TM) A7"},
+  "ports": [
+    {"id":"gdp1","label":"DP 1","kind":"dp","x":60,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 2.0","spec":{"video":"DisplayPort 2.0 UHBR10","videoGbps":38.69}},
+    {"id":"gdp2","label":"DP 2","kind":"dp","x":132,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 2.0","spec":{"video":"DisplayPort 2.0 UHBR10","videoGbps":38.69}},
+    {"id":"gdp3","label":"DP 3","kind":"dp","x":204,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 2.0","spec":{"video":"DisplayPort 2.0 UHBR10","videoGbps":38.69}},
+    {"id":"ghdmi","label":"HDMI","kind":"hdmi","x":276,"y":106,"dir":"up","roles":["vout"],"sp":"HDMI 2.1","spec":{"video":"HDMI 2.1 FRL","videoGbps":42.67}}
+  ]
+}

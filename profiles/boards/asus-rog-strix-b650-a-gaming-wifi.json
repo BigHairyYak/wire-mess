@@ -1,0 +1,37 @@
+{
+  "id": "asus-rog-strix-b650-a-gaming-wifi",
+  "kind": "board",
+  "nodeId": "pc",
+  "name": "PC · ASUS ROG STRIX B650-A GAMING WIFI",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [722,215],
+  "cuts": [
+    [18,52,686,150]
+  ],
+  "match": {"manufacturer":"ASUSTeK","product":"ROG STRIX B650-A GAMING WIFI"},
+  "ports": [
+    {"id":"sb650a-1","label":"Flash","kind":"btn","x":52,"y":76,"dir":"up","sp":"BIOS flashback button"},
+    {"id":"sb650a-2","label":"CMOS","kind":"btn","x":52,"y":120,"dir":"up","sp":"Clear CMOS button"},
+    {"id":"sb650a-3","label":"2.0","kind":"usbA2","x":118,"y":76,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"sb650a-4","label":"2.0","kind":"usbA2","x":118,"y":120,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"sb650a-5","label":"2.0","kind":"usbA2","x":184,"y":76,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"sb650a-6","label":"2.0","kind":"usbA2","x":184,"y":120,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"sb650a-7","label":"HDMI","kind":"hdmi","x":250,"y":76,"dir":"up","roles":["vout"],"sp":"HDMI (CPU graphics)","spec":{"video":"HDMI 2.1 (TMDS)","videoGbps":14.4}},
+    {"id":"sb650a-8","label":"DP","kind":"dp","x":250,"y":120,"dir":"up","roles":["vout"],"sp":"DisplayPort (CPU graphics)","spec":{"video":"DisplayPort 1.4","videoGbps":25.92}},
+    {"id":"sb650a-9","label":"5G","kind":"usbA3","x":316,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"sb650a-10","label":"5G","kind":"usbA3","x":316,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"sb650a-11","label":"5G","kind":"usbA3","x":382,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"sb650a-12","label":"5G","kind":"usbA3","x":382,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"sb650a-13","label":"LAN 2.5G","kind":"rj45","x":448,"y":76,"dir":"up","sp":"2.5 Gb Ethernet"},
+    {"id":"sb650a-14","label":"10G","kind":"usbA3r","x":448,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sb650a-15","label":"10G","kind":"usbA3r","x":448,"y":164,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sb650a-16","label":"C 20G","kind":"usbC","x":514,"y":76,"dir":"up","roles":["host"],"limit":1500,"sp":"USB-C 20Gbps","spec":{"dataGbps":20}},
+    {"id":"sb650a-17","label":"10G","kind":"usbA3r","x":514,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"sb650a-18","label":"Ant","kind":"sma","x":580,"y":76,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"sb650a-19","label":"Ant","kind":"sma","x":580,"y":120,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"sb650a-20","label":"Line out","kind":"jackG","x":646,"y":76,"dir":"up","roles":["aout"],"sp":"Line out"},
+    {"id":"sb650a-21","label":"Mic","kind":"jackP","x":646,"y":120,"dir":"up","roles":["ain"],"sp":"Mic in"},
+    {"id":"sb650a-22","label":"Optical","kind":"btn","x":646,"y":164,"dir":"up","sp":"Optical S/PDIF out"}
+  ]
+}

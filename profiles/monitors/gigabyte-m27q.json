@@ -1,0 +1,30 @@
+{
+  "id": "gigabyte-m27q",
+  "kind": "monitor",
+  "nodeId": "m27q",
+  "name": "Gigabyte M27Q",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [614,172],
+  "cuts": [
+    [18,78,578,82]
+  ],
+  "match": {"name":"M27Q"},
+  "native": {"w":2560,"h":1440,"hz":170,"bpp":24,"dsc":false},
+  "hub": {"name":"Gigabyte M27Q","ups":["m27q-5","m27q-6"],"downs":["m27q-7","m27q-8"],"usb2":false,"defaultUp":"m27q-6","selection":"KVM"},
+  "dirGroups": [
+    {"ports":["m27q-5","m27q-6"],"up":true},
+    {"ports":["m27q-7","m27q-8"],"up":false}
+  ],
+  "ports": [
+    {"id":"m27q-1","label":"DC in","kind":"ac","x":46,"y":128,"dir":"down","sp":"Power adapter input"},
+    {"id":"m27q-2","label":"HDMI","kind":"hdmi","x":108,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.0","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"m27q-3","label":"HDMI","kind":"hdmi","x":170,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.0","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"m27q-4","label":"DP","kind":"dp","x":232,"y":128,"dir":"down","roles":["vin"],"sp":"DisplayPort 1.2","spec":{"video":"DisplayPort 1.2 HBR2","videoGbps":17.28}},
+    {"id":"m27q-5","label":"USB-C 18W","kind":"usbC","x":294,"y":128,"dir":"down","roles":["up","vin"],"sp":"USB-C in: DisplayPort Alt Mode video, USB upstream, up to 18 W charging out","spec":{"dataGbps":0.48,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":18}},
+    {"id":"m27q-6","label":"USB up","kind":"usbB3","x":356,"y":128,"dir":"down","roles":["up"],"sp":"USB 3 upstream"},
+    {"id":"m27q-7","label":"USB","kind":"usbA3","x":418,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"m27q-8","label":"USB","kind":"usbA3","x":480,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"m27q-9","label":"Audio","kind":"jackK","x":542,"y":128,"dir":"down","roles":["aout"],"sp":"3.5 mm audio out"}
+  ]
+}

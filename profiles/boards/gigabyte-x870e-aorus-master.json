@@ -1,0 +1,32 @@
+{
+  "id": "gigabyte-x870e-aorus-master",
+  "kind": "board",
+  "nodeId": "pc",
+  "name": "PC · Gigabyte X870E AORUS MASTER",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [656,215],
+  "cuts": [
+    [18,52,620,150]
+  ],
+  "match": {"manufacturer":"Gigabyte","product":"X870E AORUS MASTER"},
+  "ports": [
+    {"id":"gx870m-1","label":"Flash","kind":"btn","x":52,"y":76,"dir":"up","sp":"BIOS flashback button"},
+    {"id":"gx870m-2","label":"CMOS","kind":"btn","x":52,"y":120,"dir":"up","sp":"Clear CMOS button"},
+    {"id":"gx870m-3","label":"HDMI","kind":"hdmi","x":118,"y":76,"dir":"up","roles":["vout"],"sp":"HDMI (CPU graphics)","spec":{"video":"HDMI 2.1 (TMDS)","videoGbps":14.4}},
+    {"id":"gx870m-4","label":"USB4","kind":"usbC","x":184,"y":76,"dir":"up","roles":["host","vout"],"limit":3000,"sp":"USB4 40Gbps, DisplayPort out","spec":{"dataGbps":40,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":15}},
+    {"id":"gx870m-5","label":"USB4","kind":"usbC","x":184,"y":120,"dir":"up","roles":["host","vout"],"limit":3000,"sp":"USB4 40Gbps, DisplayPort out","spec":{"dataGbps":40,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":15}},
+    {"id":"gx870m-6","label":"10G","kind":"usbA3r","x":250,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"gx870m-7","label":"10G","kind":"usbA3r","x":250,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"gx870m-8","label":"10G","kind":"usbA3r","x":316,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"gx870m-9","label":"10G","kind":"usbA3r","x":316,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"gx870m-10","label":"LAN 5G","kind":"rj45","x":382,"y":76,"dir":"up","sp":"5 Gb Ethernet"},
+    {"id":"gx870m-11","label":"10G","kind":"usbA3r","x":382,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"gx870m-12","label":"C 10G","kind":"usbC","x":448,"y":76,"dir":"up","roles":["host"],"limit":1500,"sp":"USB-C 10Gbps","spec":{"dataGbps":10}},
+    {"id":"gx870m-13","label":"10G","kind":"usbA3r","x":448,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"gx870m-14","label":"Ant","kind":"sma","x":514,"y":76,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"gx870m-15","label":"Ant","kind":"sma","x":514,"y":120,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"gx870m-16","label":"Line out","kind":"jackG","x":580,"y":76,"dir":"up","roles":["aout"],"sp":"Line out"},
+    {"id":"gx870m-17","label":"Optical","kind":"btn","x":580,"y":120,"dir":"up","sp":"Optical S/PDIF out"}
+  ]
+}

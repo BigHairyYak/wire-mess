@@ -1,0 +1,35 @@
+{
+  "id": "dell-u4919dw",
+  "kind": "monitor",
+  "nodeId": "dell",
+  "name": "Dell U4919DW",
+  "sub": "bottom view, as in the manual",
+  "size": [830,172],
+  "cuts": [
+    [20,78,530,82],
+    [570,78,240,82]
+  ],
+  "match": {"edidMfg":"DEL","edidCode":"A10D","name":"U4919"},
+  "native": {"w":5120,"h":1440,"hz":60,"bpp":24,"dsc":false},
+  "hub": {"name":"Dell U4919DW","ups":["dup1","dup2","dc"],"downs":["dd1","dd2","dd3","dd4","dd5"],"usb2":false,"defaultUp":"dup1","selection":"USB selection","ids":["0451:8440","0451:8442"],"transparent":["0451:8240","0451:8242"],"ignore":["0451:82FF"],"usbMap":{"1":"dd1","2":"dd2","3":"dd3","4.1":"dd4","4.2":"dd5"},"tiers":{"dd4":2,"dd5":2},"adjacent":{"dd1":["dd2"],"dd2":["dd1","dd3"],"dd3":["dd2"],"dd4":["dd5"],"dd5":["dd4"]},"adjacentRule":"Dell's manual says to keep the ports next to a wireless receiver free, to avoid interference."},
+  "dirGroups": [
+    {"ports":["dc","dup1","dup2"],"up":true},
+    {"ports":["dd1","dd2","dd3"],"up":false},
+    {"ports":["dd4","dd5"],"up":false}
+  ],
+  "ports": [
+    {"id":"dpow","label":"Power (1)","kind":"ac","x":48,"y":128,"dir":"down"},
+    {"id":"dlock","label":"Lock (2)","kind":"lock","x":100,"y":128,"dir":"down"},
+    {"id":"dh1","label":"HDMI 3-1","kind":"hdmi","x":160,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI in","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"dh2","label":"HDMI 3-2","kind":"hdmi","x":226,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI in","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"ddp","label":"DP (4)","kind":"dp","x":290,"y":128,"dir":"down","roles":["vin"],"sp":"DisplayPort in","spec":{"video":"DisplayPort 1.4 HBR3","videoGbps":25.92}},
+    {"id":"dc","label":"USB-C (5)","kind":"usbC","x":348,"y":128,"dir":"down","roles":["up","vin"],"sp":"DP 1.4 Alt Mode video in, USB upstream, up to 90 W charging out","spec":{"dataGbps":0.48,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":90}},
+    {"id":"dup1","label":"6-1","kind":"usbB3","x":396,"y":128,"dir":"down","roles":["up"],"sp":"USB 3.0 upstream"},
+    {"id":"dup2","label":"6-2","kind":"usbB3","x":432,"y":128,"dir":"down","roles":["up"],"sp":"USB 3.0 upstream"},
+    {"id":"dd1","label":"7-1","kind":"usbA3","x":470,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3.0 downstream","rot":90},
+    {"id":"dd2","label":"7-2","kind":"usbA3","x":498,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3.0 downstream","rot":90},
+    {"id":"dd3","label":"7-3","kind":"usbA3","x":526,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3.0 downstream","rot":90},
+    {"id":"dd4","label":"7-4 charge","kind":"usbA3","x":640,"y":128,"dir":"down","roles":["host"],"limit":1500,"sp":"USB 3.0 downstream with Power Charging (BC1.2, 1.5 A assumed)"},
+    {"id":"dd5","label":"7-5","kind":"usbA3","x":740,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3.0 downstream"}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "046D:C548": {
+  "name": "Logi Bolt receiver",
+  "wireless": true,
+  "bw": 0.2
+  },
+  "046D:C52B": {
+  "name": "Logi Unifying receiver",
+  "wireless": true,
+  "bw": 0.2
+  },
+  "046D:0AAF": {
+  "name": "Yeti X",
+  "bw": 3
+  },
+  "04E8:20D3": {
+  "name": "Samsung SlimFit Cam",
+  "bw": 200
+  },
+  "0E8D:0616": {
+  "name": "RZ616 Bluetooth"
+  },
+  "048D:5702": {
+  "name": "ITE RGB controller"
+  },
+  "0414:A014": {
+  "name": "Realtek ALC4080 audio"
+  }
+}

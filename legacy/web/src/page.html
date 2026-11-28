@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wire Mess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a technician's wiring schedule: exact, calm, nothing decorative.
+   IDEA: a live cable-run sheet: real panels as the manuals draw them, cables run square with their spec printed on the jacket, re-cabled by dragging.
+   PICTURE: both monitors' port panels on top, PC back panel, GPU bracket, case front and MacBook below, devices hanging off their sockets.
+   COLOUR and TYPE: white ground, graphite hardware, cable colours by type. IBM Plex Sans + Condensed.
+   LAYOUT: finding and figures, status bar, inspector notice, full-width diagram, then power, cable list, notes. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--ink:light-dark(#15181c,#e6e9ec);--mute:light-dark(#5d6670,#9aa3ad);--rule:light-dark(#e3e6ea,#262b31);--panel:light-dark(#f4f6f8,#181c20);
+--body:#24282d;--body2:#2e333a;--cut:#16191d;--metal:#c9ced6;--onbody:#eef0f2;--onbody2:#a3acb6;
+--usb3:#2f6fe0;--usb2:light-dark(#6b7480,#9aa3ad);--video:#e07f00;--usbc:#7c5cff;--audio:#2fa84f;--bt:#10a3a3;--ok:#2fa84f;--warn:#e0a000;--bad:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}
+.wrap{max-width:1500px;margin:0 auto}
+h1{font-size:clamp(28px,3.4vw,42px);line-height:1.08;margin:0 0 10px;text-wrap:balance;font-weight:600;max-width:38ch}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px;font-weight:600}
+.lede{color:var(--mute);max-width:78ch;margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin-top:22px}
+.figs div{background:var(--bg);padding:14px 16px}.figs b{display:block;font-size:26px;line-height:1.1;font-weight:600;white-space:nowrap}.figs span{color:var(--mute);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:8px 12px;border:1px solid var(--rule);border-radius:99px}
+.status i{width:10px;height:10px;border-radius:50%;background:var(--mute)}.status.live i{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}
+.bar .sp{flex:1}
+.insp{margin-top:14px;border:1px solid var(--rule);border-left:4px solid var(--usb3);border-radius:10px;padding:14px 18px;min-height:112px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:4px 28px;align-items:start}
+@media(max-width:760px){.insp{grid-template-columns:minmax(0,1fr)}}
+.insp h3{margin:0;font-size:18px}.insp p{margin:4px 0;font-size:15px}.insp .m{color:var(--mute);font-size:14px}
+.insp dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:14px;margin:2px 0}.insp dt{color:var(--mute)}.insp dd{margin:0}
+.insp ul{margin:4px 0;padding-left:18px;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid #d9b23a;color:light-dark(#8a6a00,#ffd166)}
+.scroll{overflow-x:auto}
+.diagram{margin-top:14px;border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
+#map{display:block;width:100%;min-width:1000px;height:auto;user-select:none;touch-action:none}
+#map text{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif}
+.lbl{fill:var(--onbody2);font-size:12.5px;pointer-events:none}.ttl{fill:var(--onbody);font-size:16px;font-weight:600}.sub{fill:var(--onbody2);font-size:13px}
+.port,.cable,.dev,.pill{cursor:pointer}.port:hover .shape{filter:brightness(1.25)}
+.pill rect{fill:var(--body2);stroke:#4a515b}.pill.new rect{stroke:var(--ok);stroke-width:2}.pill.man rect{stroke-dasharray:4 3}.pill text{font-size:12.5px;fill:var(--onbody);pointer-events:none}.pill .s{fill:var(--onbody2);font-size:11px}
+.tray-t{fill:var(--mute);font-size:14px}
+.cable path{fill:none;stroke-linejoin:round;stroke-linecap:round}.cable .c{stroke-width:4.5}.cable .h{stroke:var(--panel);stroke-width:9}.cable .hit{stroke:transparent;stroke-width:16}
+.cable text{font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.k-usb3 .c{stroke:var(--usb3)}.k-usb2 .c{stroke:var(--usb2)}.k-video .c{stroke:var(--video)}.k-usbc .c{stroke:var(--usbc)}.k-audio .c{stroke:var(--audio)}.k-bt .c{stroke:var(--bt);stroke-dasharray:2 8}
+.k-usb3 text{fill:var(--usb3)}.k-usb2 text{fill:var(--usb2)}.k-video text{fill:var(--video)}.k-usbc text{fill:var(--usbc)}.k-audio text{fill:var(--audio)}.k-bt text{fill:var(--bt)}
+.cable .ar{stroke:var(--panel);stroke-width:1.5;stroke-linejoin:round;pointer-events:none}
+.k-usb3 .ar{fill:var(--usb3)}.k-usb2 .ar{fill:var(--usb2)}.k-video .ar{fill:var(--video)}.k-usbc .ar{fill:var(--usbc)}.k-audio .ar{fill:var(--audio)}.k-bt .ar{fill:var(--bt)}
+.dirg line{stroke-width:2}.dirg text{font-size:11px;font-weight:600;pointer-events:none}
+.dirg.up line{stroke:#f0b429}.dirg.up text{fill:#f0b429}.dirg.dn line{stroke:#4cc38a}.dirg.dn text{fill:#4cc38a}
+.dirtxt{border-left:3px solid var(--rule);padding-left:10px}.dirtxt.up{border-color:#f0b429}.dirtxt.dn{border-color:#4cc38a}
+.cable.off{opacity:.4}.fade{opacity:.13}
+.guess{stroke:#ffd166;stroke-width:1.6;stroke-dasharray:3 3;fill:transparent;cursor:pointer}.guess:hover{stroke-width:3}
+#tmp{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:6 5;pointer-events:none}#tgt{fill:none;stroke-width:3;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:16px}
+.card{border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 2px;font-size:17px}.card .m{color:var(--mute);font-size:14px;margin:0 0 10px}
+.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.meter .b{height:10px;border-radius:5px;background:var(--panel);border:1px solid var(--rule);overflow:hidden}.meter .b i{display:block;height:100%;background:var(--ok)}
+.meter .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.meter .who{grid-column:1/-1;margin-top:-4px;color:var(--mute);font-size:13px}
+.warns{list-style:none;padding:0;margin:14px 0 0}.warns li{padding:10px 14px;border-radius:8px;margin-bottom:8px;font-size:15px;border:1px solid var(--rule);border-left-width:4px}
+.bad{border-left-color:var(--bad)!important}.warn{border-left-color:var(--warn)!important}.ok{border-left-color:var(--ok)!important}.info{border-left-color:var(--mute)!important}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}th{font-weight:500;color:var(--mute);font-size:14px}
+select,input,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;min-height:44px;padding:6px 12px}
+button{cursor:pointer;background:var(--panel)}button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--usb3);outline-offset:2px}
+dialog{border:1px solid var(--rule);border-radius:14px;max-width:580px;width:calc(100% - 32px);background:var(--bg);color:var(--ink);padding:22px 24px}
+dialog::backdrop{background:rgb(0 0 0/.5)}dialog h3{margin:0 0 6px;font-size:20px}dialog p{margin:6px 0}
+dialog ul{list-style:none;padding:0;margin:10px 0}dialog li{padding:8px 12px;border:1px solid var(--rule);border-left-width:4px;border-radius:8px;margin-bottom:6px;font-size:15px}
+dialog label{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:15px}dialog input[type=checkbox]{width:20px;height:20px;min-height:0}
+dialog .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
+dialog .fld{display:grid;gap:4px;margin:10px 0;font-size:14px;color:var(--mute)}
+#toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:9;max-width:min(420px,calc(100% - 32px))}
+.toast{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:15px;box-shadow:0 6px 24px rgb(0 0 0/.25);display:flex;gap:12px;align-items:center}
+.toast button{min-height:32px;padding:2px 10px;background:transparent;color:inherit;border-color:currentColor}
+details{border-top:1px solid var(--rule);padding:14px 0}summary{cursor:pointer;font-weight:500;min-height:32px}
+.notes li{margin-bottom:6px}.small{font-size:14px;color:var(--mute)}code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.meter{grid-template-columns:6em minmax(0,1fr) 5.5em}}
+@media(prefers-reduced-motion:no-preference){.cable,.port,.pill{transition:opacity .2s}.pill.new rect{animation:pulse 1.2s ease-out 3}@keyframes pulse{50%{stroke-width:5}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<section class="band"><div class="wrap">
+<h1 id="headline">What's plugged into what on your desk</h1>
+<p class="lede">USB devices, monitors and Bluetooth are read from Windows. Panels are drawn as the Gigabyte, Dell, MSI and Apple manuals show them. Drag a cable end to move it, drag from an empty socket to add a cable, and click a gold ring to confirm a guessed socket. Every change is checked before it's saved.</p>
+<div class="figs" id="figs"></div>
+<div class="bar"><span class="status" id="status"><i></i><span>Starting…</span></span><span class="sp"></span>
+ <label class="small" for="macModel">MacBook</label><select id="macModel" style="width:auto"><option value="pro">MacBook Pro 14″/16″</option><option value="air">MacBook Air</option></select>
+ <button id="addDev">Add a device</button><button id="undo" disabled>Undo</button></div>
+<aside class="insp" id="insp" aria-live="polite"></aside>
+<div class="diagram"><div class="scroll"><svg id="map" viewBox="0 0 1500 1000" role="img" aria-label="Wiring diagram of both monitors, the PC back panel, graphics card, case front, MacBook and devices"></svg></div>
+ <div class="legend"><span><i style="background:var(--usb3)"></i>USB 3</span><span><i style="background:var(--usb2)"></i>USB 2 link</span><span><i style="background:var(--video)"></i>DisplayPort / HDMI</span><span><i style="background:var(--usbc)"></i>USB-C video + USB + power</span><span><i style="background:var(--audio)"></i>3.5 mm audio</span><span><i style="background:repeating-linear-gradient(90deg,var(--bt) 0 3px,transparent 3px 9px)"></i>Bluetooth</span><span><svg width="18" height="18" style="vertical-align:middle;margin-right:6px"><circle cx="9" cy="9" r="7" class="guess"/></svg>Guessed socket, click to confirm</span></div>
+ <div class="legend" style="padding-top:0;border-top:0"><span><b style="color:#f0b429">▲ computer</b> upstream port: a cable from here goes to a computer, never to a device</span><span><b style="color:#4cc38a">▼ devices</b> downstream port: plug devices in; works only while a ▲ port is cabled to a computer</span><span><b>›</b> arrows on cables point from the computer toward the device</span></div></div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--rule)"><div class="wrap">
+<h2>USB power, bandwidth and wiring checks</h2>
+<p class="lede">Draw is what each device declares to the host (its USB bMaxPower, a ceiling it promises not to exceed). Limits are the USB spec for each port type. Both monitor hubs are self-powered, so their downstream ports run on the monitor's own supply, not your PC's.</p>
+<ul class="warns" id="warns"></ul>
+<div class="cols" id="power"></div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--rule)"><div class="wrap">
+<h2>Cable list</h2>
+<div class="scroll" style="margin-top:10px"><table class="stack" id="ctable"><thead><tr><th>Cable</th><th>From</th><th>To</th><th>Known from</th><th></th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--rule)"><div class="wrap">
+<h2>Running it live, and what the map can't see</h2>
+<ul class="notes">
+<li><b>Live mode:</b> open <code>Wire Mess.exe</code> (pin it to the taskbar). It opens this map in its own window and updates within about a second of anything being plugged or unplugged. Closing the window stops it. Your cable layout is saved in <code>%APPDATA%\Wire Mess\layout.json</code>.</li>
+<li><b>Windows sees:</b> every USB device, which hub and hub port it's on, its speed and declared power; which monitors are attached and over what; paired Bluetooth devices; network links.</li>
+<li><b>Windows can't see:</b> which physical socket a hub port is (you teach it once by dragging, then it remembers for anything plugged there later), anything on the MacBook, and cables to nothing (unused monitor inputs, audio jacks).</li>
+<li><b>KVM:</b> both monitors pick which computer gets their USB hub from the input you're viewing (Dell: USB selection; MSI: KVM). When the Dell switches to the MacBook, its devices leave this PC and the map shows them as unplugged.</li>
+<li><b>From Dell's manual:</b> keep the ports next to a wireless receiver free, to avoid interference.</li>
+</ul>
+</div></section>
+
+<dialog id="dlg"></dialog>
+<div id="toasts" aria-live="polite"></div>
+<script type="application/json" id="snap">%%SNAPSHOT%%</script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const $=id=>document.getElementById(id);
+/* ================= static hardware ================= */
+const NODES={
+ msi:{name:'MSI MPG 491CQP',sub:'rear ports, as in the manual',x:30,y:30,w:570,h:172,cut:[[48,108,56,82],[118,108,468,82]]},
+ dell:{name:'Dell U4919DW',sub:'bottom view, as in the manual',x:640,y:30,w:830,h:172,cut:[[660,108,530,82],[1210,108,240,82]]},
+ pc:{name:'PC · B650I AORUS ULTRA',sub:'back panel, as in the manual',x:30,y:640,w:640,h:300,cut:[[48,690,604,140]]},
+ gpu:{name:'RTX 5070 Ti',sub:'GPU bracket',x:700,y:640,w:330,h:150,cut:[[716,720,298,56]]},
+ front:{name:'Fractal Terra',sub:'case front',x:1060,y:640,w:160,h:150,cut:[[1072,720,136,56]]},
+ mac:{name:'MacBook (work)',sub:'',x:1236,y:640,w:252,h:150,cut:[[1246,720,132,56],[1386,720,96,56]]},
+};
+const FORM={usbA2:'A',usbA3:'A',usbA3r:'A',usbB2:'B',usbB3:'B',usbC:'C',tb:'C',dp:'DP',hdmi:'HDMI',jackG:'J',jackP:'J',jackK:'J',plug2:'A',plug3:'A',plugJ:'J'};
+const PORTS={};const U=[0,-1],D=[0,1],R=[1,0],L=[-1,0];
+const P=(id,node,label,kind,x,y,dir,o={})=>{const p=Object.assign({id,node,label,kind,x,y,dir,r:[]},o);p.f=FORM[kind]||'N';if(p.f==='N'&&kind!=='chip')p.nc=1;PORTS[id]=p};
+// MSI rear: 2 power, 6 HDMI, 7 HDMI, 8 DP, 9 USB-C, 10 USB-A x2, 11 USB-B, 12 earphone
+P('mpow','msi','Power','ac',76,158,D);
+P('mh1','msi','HDMI (6)','hdmi',165,158,D,{r:['vin'],sp:'HDMI 2.1 with CEC'});
+P('mh2','msi','HDMI (7)','hdmi',240,158,D,{r:['vin'],sp:'HDMI 2.1'});
+P('mdp','msi','DP (8)','dp',315,158,D,{r:['vin'],sp:'DisplayPort 1.4a'});
+P('mc','msi','USB-C (9)','usbC',380,158,D,{r:['up','vin'],sp:'DP Alt Mode video in, USB 2.0 upstream, up to 90 W charging out'});
+P('ma1','msi','USB-A (10)','usbA2',440,142,D,{r:['host'],limit:500,hub:'msi',sp:'USB 2.0 downstream, upper',full:'USB-A (10) upper'});
+P('ma2','msi','','usbA2',440,172,D,{r:['host'],limit:500,hub:'msi',sp:'USB 2.0 downstream, lower',full:'USB-A (10) lower'});
+P('mub','msi','USB-B (11)','usbB2',497,158,D,{r:['up'],sp:'USB 2.0 upstream'});
+P('mhp','msi','Phones (12)','jackK',560,158,D,{r:['aout'],sp:'3.5 mm headphone out'});
+// Dell bottom: 1 AC, 2 lock, 3-1 3-2 HDMI, 4 DP, 5 USB-C, 6-1 6-2 up, 7-1 7-2 7-3 down | 7-4 7-5
+P('dpow','dell','Power (1)','ac',688,158,D);P('dlock','dell','Lock (2)','lock',740,158,D);
+P('dh1','dell','HDMI 3-1','hdmi',800,158,D,{r:['vin'],sp:'HDMI in'});P('dh2','dell','HDMI 3-2','hdmi',866,158,D,{r:['vin'],sp:'HDMI in'});
+P('ddp','dell','DP (4)','dp',930,158,D,{r:['vin'],sp:'DisplayPort in'});
+P('dc','dell','USB-C (5)','usbC',988,158,D,{r:['up','vin'],sp:'DP 1.4 Alt Mode video in, USB upstream, up to 90 W charging out'});
+P('dup1','dell','6-1','usbB3',1036,158,D,{r:['up'],sp:'USB 3.0 upstream'});P('dup2','dell','6-2','usbB3',1072,158,D,{r:['up'],sp:'USB 3.0 upstream'});
+[['dd1','7-1',1110],['dd2','7-2',1138],['dd3','7-3',1166]].forEach(p=>P(p[0],'dell',p[1],'usbA3',p[2],158,D,{rot:90,r:['host'],limit:900,hub:'dell',sp:'USB 3.0 downstream'}));
+P('dd4','dell','7-4 charge','usbA3',1280,158,D,{r:['host'],limit:1500,hub:'dell',sp:'USB 3.0 downstream with Power Charging (BC1.2, 1.5 A assumed)'});
+P('dd5','dell','7-5','usbA3',1380,158,D,{r:['host'],limit:900,hub:'dell',sp:'USB 3.0 downstream'});
+// Gigabyte back panel (manual 2-7)
+const gen1={r:['host'],limit:900,bus:'Chipset',sp:'USB 3.2 Gen 1, 5 Gbps'},usb2={r:['host'],limit:500,bus:'Chipset',sp:'USB 2.0'},gen2={r:['host'],limit:900,bus:'CPU',sp:'USB 3.2 Gen 2, 10 Gbps (red)'};
+P('dp','pc','DP (a)','dp',92,716,U,{r:['vout'],sp:'Radeon iGPU DisplayPort 1.4'});P('hdmi','pc','HDMI (b)','hdmi',92,770,U,{r:['vout'],sp:'Radeon iGPU HDMI 2.1'});
+P('lineout','pc','Line out (k)','jackG',182,710,U,{r:['aout'],sp:'Realtek ALC4080 line out'});
+P('g1a','pc','5G (c)','usbA3',182,754,U,gen1);P('g1b','pc','5G (c)','usbA3',182,796,U,gen1);
+P('micin','pc','Mic in (l)','jackP',270,710,U,{r:['ain'],sp:'Realtek ALC4080 mic in'});
+P('u2a','pc','2.0 Q-Flash (d)','usbA2',270,754,U,Object.assign({info:'Use this port for Q-Flash Plus BIOS updates.'},usb2));P('u2b','pc','2.0 (e)','usbA2',270,796,U,usb2);
+P('usbc','pc','USB-C (f)','usbC',360,796,U,{r:['host','vout'],limit:1500,bus:'CPU',sp:'USB 3.2 Gen 2, 10 Gbps, DisplayPort out (iGPU)'});
+P('lan','pc','LAN (g)','rj45',450,714,U,{sp:'Intel I225-V 2.5GbE'});
+P('g2a','pc','10G (h)','usbA3r',450,760,U,gen2);P('g2b','pc','10G (h)','usbA3r',450,800,U,gen2);
+P('qflash','pc','Q-Flash (i)','btn',530,796,U);P('ant1','pc','Antenna (j)','sma',604,716,U);P('ant2','pc','Antenna (j)','sma',604,790,U);
+[['alc','ALC4080 audio'],['ite','ITE RGB'],['rz','RZ616 Wi-Fi/BT']].forEach((p,i)=>P(p[0],'pc',p[1],'chip',112+i*150,894,R));
+[['gdp1','DP 1'],['gdp2','DP 2'],['gdp3','DP 3'],['ghdmi','HDMI']].forEach((p,i)=>P(p[0],'gpu',p[1],p[0]=='ghdmi'?'hdmi':'dp',760+i*72,746,U,{r:['vout'],sp:p[0]=='ghdmi'?'HDMI 2.1b':'DisplayPort 2.1b'}));
+P('fa','front','USB-A 5G','usbA3',1105,746,U,{r:['host'],limit:900,bus:'Chipset',sp:'USB 3.2 Gen 1 (front header)'});
+P('fc','front','USB-C 20G','usbC',1178,746,U,{r:['host'],limit:1500,bus:'Chipset',sp:'USB 3.2 Gen 2x2 (front header)'});
+P('mms','mac','','magsafe',1266,746,U,{full:'MagSafe 3'});
+P('mtb1','mac','TB 1','tb',1298,746,U,{r:['host','vout'],limit:3000,sp:'Thunderbolt / USB 4, left rear'});
+P('mtb2','mac','TB 2','tb',1330,746,U,{r:['host','vout'],limit:3000,sp:'Thunderbolt / USB 4, left front'});
+P('mjack','mac','3.5','jackK',1362,746,U,{r:['aout','ain'],full:'Headphone jack',sp:'3.5 mm headset jack'});
+P('mhdmi','mac','HDMI','hdmi',1414,746,U,{r:['vout'],pro:1,sp:'HDMI out, right side'});
+P('mtb3','mac','TB 3','tb',1462,746,U,{r:['host','vout'],limit:3000,pro:1,sp:'Thunderbolt / USB 4, right side'});
+const HUBS={dell:{name:'Dell U4919DW',ups:['dup1','dup2','dc'],downs:['dd1','dd2','dd3','dd4','dd5'],usb2:false,tiers:{dd4:2,dd5:2}},msi:{name:'MSI MPG 491CQP',ups:['mub','mc'],downs:['ma1','ma2'],usb2:true,tiers:{}}};
+const DIRG=[{node:'dell',ports:['dc','dup1','dup2'],up:1},{node:'dell',ports:['dd1','dd2','dd3'],up:0},{node:'dell',ports:['dd4','dd5'],up:0},{node:'msi',ports:['mc'],up:1},{node:'msi',ports:['ma1'],up:0},{node:'msi',ports:['mub'],up:1}];
+const ADJ={dd1:['dd2'],dd2:['dd1','dd3'],dd3:['dd2'],dd4:['dd5'],dd5:['dd4']};
+const CHIPSET='USB\\ROOT_HUB30\\7&DACBA&0&0',CPU0='USB\\ROOT_HUB30\\5&B188857&0&0';
+const RK=(root,port)=>'R|'+root+'|'+port;
+const CTRL={[CHIPSET]:'Chipset',[CPU0]:'CPU','USB\\ROOT_HUB30\\5&18297C0C&0&0':'CPU','USB\\ROOT_HUB30\\5&2DE1419A&0&0':'CPU'};
+const DEF_IDENT={'0451:8440':'dell','0451:8442':'dell'};
+const TRANSPARENT=new Set(['0451:8240','0451:8242','05E3:0608']),IGNORE=new Set(['0451:82FF']);
+const KNOWN={'046D:C548':{n:'Logi Bolt receiver',wl:1,bw:.2},'046D:C52B':{n:'Logi Unifying receiver',wl:1,bw:.2},'046D:0AAF':{n:'Yeti X',bw:3},'04E8:20D3':{n:'Samsung SlimFit Cam',bw:200},'0E8D:0616':{n:'RZ616 Bluetooth'},'048D:5702':{n:'ITE RGB controller'},'0414:A014':{n:'Realtek ALC4080 audio'}};
+const DEF_LAYOUT=()=>({v:3,mac:'pro',
+ portMap:{[RK(CHIPSET,4)]:{s:'g1a',ok:false},[RK(CHIPSET,9)]:{s:'g1a',ok:false},[RK(CHIPSET,11)]:{s:'rz',ok:true},[RK(CHIPSET,12)]:{s:'ite',ok:true},[RK(CPU0,2)]:{s:'alc',ok:true},
+  'dell:1':{s:'dd1',ok:false},'dell:2':{s:'dd2',ok:false},'dell:3':{s:'dd3',ok:false},'dell:4.1':{s:'dd4',ok:false},'dell:4.2':{s:'dd5',ok:false},'msi:1':{s:'ma1',ok:false},'msi:2':{s:'ma2',ok:false}},
+ hubIdent:{},hubUp:{dell:{s:'dup1',ok:false},msi:{s:'mub',ok:false}},
+ cables:[{a:'gdp1',b:'ddp',okA:false,okB:true,src:'Windows sees the Dell on DisplayPort'},{a:'gdp2',b:'mdp',okA:false,okB:true,src:'Windows sees the MSI on DisplayPort'},
+  {a:'mtb1',b:'dc',okA:false,okB:true,src:"You said the MacBook uses the Dell's USB-C"},{a:'mtb2',b:'mc',okA:false,okB:true,src:"You said the MacBook uses the MSI's USB-C"}],
+ devs:[]});
+/* ================= state ================= */
+let LIVE=false,DATA=null,DTIME=null,LAYOUT=DEF_LAYOUT(),HIST=[],W=null,sel=null,PREV=null,LOG=[],NEWIDS=new Set();
+const DYN={};
+const getP=id=>PORTS[id]||DYN[id];
+const hidden=p=>p&&p.pro&&LAYOUT.mac==='air';
+const plab=p=>p?(p.full||p.label||p.id):'?';
+const pn=id=>{const p=getP(id);if(!p)return'?';if(p.tray)return p.tray.name;if(p.dev)return p.dev.name;if(p.bt)return p.bt.name;return`${NODES[p.node].name.split(' · ')[0].replace(' (work)','')} › ${plab(p)}`};
+/* ================= world model ================= */
+const est=(e,name,cls)=>{const n=(name||'')+' '+(cls||[]).join(' ');if(e.ss)return 0;
+ if(e.speed>=2){if(/cam|video|capture|image/i.test(n))return 200;if(/disk|flash|storage|ssd|drive|reader|mass/i.test(n))return 280;return 40}
+ if(e.speed===1)return/audio|media|mic|yeti|headset|dac/i.test(n)?3:1;return .1};
+function world(data,Lay){
+ const Wd={devs:[],tray:[],internal:[],hubs:{},links:[],occ:{},bt:[],mon:{}};
+ const usb=(data&&data.usb)||[];const kids={};usb.forEach(e=>{(kids[e.hub]=kids[e.hub]||[]).push(e)});
+ const vp=e=>e.vid+':'+e.pid;const ident=e=>e.isHub?(Lay.hubIdent[vp(e)]||DEF_IDENT[vp(e)]||null):null;
+ const flat=e=>(kids[e.id]||[]).flatMap(k=>k.isHub?flat(k):[k]);
+ const mk=(e,key,mon)=>{const k=KNOWN[vp(e)]||{},name=k.n||e.name||('USB device '+vp(e));
+  const D={id:e.id||key,key,name,vp:vp(e),mA:e.mA,self:e.self,isHub:e.isHub,ss:e.ss,wl:k.wl||/receiver|dongle|wireless/i.test(name),live:true,mon,cls:e.cls||[],
+   speed:e.ssp?'10 Gbps':e.ss?'5 Gbps':['1.5 Mbps','12 Mbps','480 Mbps','480 Mbps'][e.speed]||'?',bw:k.bw??est(e,name,e.cls)};
+  if(e.isHub){D.kids=flat(e).filter(x=>!IGNORE.has(vp(x))).map(x=>mk(x,key,mon));D.bw=D.kids.reduce((s,x)=>s+x.bw,0);D.draw=e.self?0:e.mA+D.kids.reduce((s,x)=>s+x.mA,0)}else D.draw=e.mA;return D};
+ function place(e,key,mon){
+  if(IGNORE.has(vp(e)))return;
+  if(e.isHub&&TRANSPARENT.has(vp(e))){(kids[e.id]||[]).forEach(k=>place(k,key+'.'+k.port,mon));return}
+  const m=ident(e);
+  if(m&&HUBS[m]){const h=Wd.hubs[m]=Wd.hubs[m]||{mon:m,keys:[],parentMon:mon};if(!h.keys.includes(key))h.keys.push(key);(kids[e.id]||[]).forEach(k=>place(k,m+':'+k.port,m));return}
+  const Dv=mk(e,key,mon),ps=Lay.portMap[key];
+  if(ps&&PORTS[ps.s]&&PORTS[ps.s].kind==='chip'){Wd.internal.push(Object.assign(Dv,{sock:ps.s}));return}
+  if(ps&&PORTS[ps.s]&&!hidden(PORTS[ps.s])){Dv.sock=ps.s;Dv.ok=ps.ok;const same=Wd.devs.find(x=>x.isHub&&Dv.isHub&&x.sock===Dv.sock&&x.vp.slice(0,4)===Dv.vp.slice(0,4));if(same){same.kids=same.kids.concat(Dv.kids);same.keys=(same.keys||[same.key]).concat(key);return}Wd.devs.push(Dv)}
+  else Wd.tray.push(Dv)}
+ usb.filter(e=>/^USB\\ROOT_HUB/i.test(e.hub)).forEach(e=>place(e,RK(e.hub,e.port),null));
+ (Lay.devs||[]).forEach((d,i)=>{const Dv={id:d.id,key:null,manual:true,idx:i,name:d.name,draw:+d.mA||0,mA:+d.mA||0,bw:+d.bw||0,plug:d.kind,ss:d.kind==='plug3',speed:d.kind==='plugJ'?'analog':'',live:false};
+  if(d.sock&&PORTS[d.sock]&&!hidden(PORTS[d.sock])){Dv.sock=d.sock;Dv.ok=d.ok;Wd.devs.push(Dv)}else Wd.tray.push(Dv)});
+ for(const m in Wd.hubs){const h=Wd.hubs[m],mp=h.keys.map(k=>Lay.portMap[k]).find(x=>x&&PORTS[x.s]);
+  if(mp)Wd.links.push({t:'hubup',mon:m,a:mp.s,b:Lay.hubUp[m].s,okA:mp.ok,okB:Lay.hubUp[m].ok,live:true});
+  else Wd.tray.push({id:'hub:'+m,hubFor:m,name:HUBS[m].name+' USB hub',keys:h.keys,live:true})}
+ (Lay.cables||[]).forEach((c,i)=>{if(!PORTS[c.a]||!PORTS[c.b]||hidden(PORTS[c.a])||hidden(PORTS[c.b]))return;Wd.links.push({t:'man',i,a:c.a,b:c.b,okA:c.okA,okB:c.okB,src:c.src})});
+ Wd.devs.forEach(Dv=>Wd.links.push({t:Dv.manual?'mdev':'dev',a:Dv.sock,b:'dev:'+Dv.id,okA:Dv.ok,okB:true,dev:Dv,live:Dv.live}));
+ ((data&&data.bt)||[]).slice(0,4).forEach((b,i)=>{Wd.bt.push(b);Wd.links.push({t:'bt',a:'rz',b:'bt:'+i,okA:true,okB:true,off:b.connected===false})});
+ ((data&&data.mon)||[]).forEach(m=>{const n=m.name||'';if(/U4919/i.test(n))Wd.mon.dell=m;if(/491C/i.test(n))Wd.mon.msi=m});
+ Wd.links.forEach((l,i)=>{l.idx=i;[l.a,l.b].forEach(s=>(Wd.occ[s]=Wd.occ[s]||[]).push(l))});
+ return Wd}
+const otherEnd=(l,s)=>l.a===s?l.b:l.a;
+const monOfPort=s=>{for(const m in HUBS){if(HUBS[m].ups.includes(s)||HUBS[m].downs.includes(s))return m}const p=PORTS[s];return p&&(p.node==='dell'||p.node==='msi')?p.node:null};
+const has=(p,r)=>!!p&&(p.r||[]).includes(r);
+const upLinks=(Wd,m)=>Wd.links.filter(l=>l.t!=='bt'&&!/^dev:/.test(l.b)&&(HUBS[m].ups.includes(l.a)||HUBS[m].ups.includes(l.b))&&has(getP(HUBS[m].ups.includes(l.a)?l.b:l.a),'host'));
+/* ================= checks ================= */
+function warnings(Wd){
+ const out=[],add=(lvl,msg)=>out.push({lvl,msg});
+ const load={};Wd.devs.forEach(x=>load[x.sock]=(load[x.sock]||0)+x.draw);
+ for(const [s,ls] of Object.entries(Wd.occ)){const p=PORTS[s];if(!p||p.kind==='chip')continue;if(ls.length>1)add('bad',`${pn(s)} has ${ls.length} plugs in it (${ls.map(l=>pn(otherEnd(l,s))).join(' and ')}). One socket takes one plug.`)}
+ for(const [s,v] of Object.entries(load)){const p=PORTS[s];if(!p||!p.limit)continue;
+  if(v>p.limit)add('bad',`${pn(s)}: ${v} mA declared, over its ${p.limit} mA limit.`);else if(v>p.limit*.8)add('warn',`${pn(s)} is above 80% of its power limit (${v} of ${p.limit} mA).`)}
+ Wd.devs.forEach(x=>{if(!x.wl||!ADJ[x.sock])return;const nb=ADJ[x.sock].filter(s=>(Wd.occ[s]||[]).length);
+  if(nb.length)add('warn',`${x.name} is a wireless receiver in Dell ${PORTS[x.sock].label}, next to ${nb.map(s=>`${PORTS[s].label} (${pn(otherEnd(Wd.occ[s][0],s))})`).join(' and ')}. Dell's manual says to keep the ports next to a wireless receiver free, to avoid interference.`)});
+ // hub graph: which monitor feeds which
+ const parent={},hosts={};
+ for(const m in HUBS){hosts[m]=upLinks(Wd,m).map(l=>{const h=HUBS[m].ups.includes(l.a)?l.b:l.a,u=HUBS[m].ups.includes(l.a)?l.a:l.b;return{h,u}});
+  const fromMon=hosts[m].map(x=>monOfPort(x.h)).find(x=>x&&x!==m);if(fromMon)parent[m]=fromMon;
+  if(hosts[m].some(x=>monOfPort(x.h)===m))add('bad',`${HUBS[m].name}'s hub would be plugged into itself. USB can't work in a loop.`)}
+ const root=m=>{const seen=new Set();while(parent[m]){if(seen.has(m))return null;seen.add(m);m=parent[m]}return m};
+ for(const m in parent){if(root(m)===null)add('bad','The two monitor hubs would feed each other in a loop. USB needs a single path back to one computer.')}
+ for(const m in HUBS){const used=Wd.devs.filter(x=>HUBS[m].downs.includes(x.sock));
+  if(used.length&&!hosts[m].length)add('bad',`${HUBS[m].name}: ${used.length} device${used.length>1?'s':''} plugged in but no USB cable from the monitor to a computer, so ${used.length>1?"they won't":"it won't"} work.`);
+  const cs=hosts[m].map(x=>({c:PORTS[x.h].node==='mac'?'MacBook':monOfPort(x.h)?HUBS[monOfPort(x.h)].name:'PC',u:PORTS[x.u].label}));
+  if(cs.length>1)add('info',`${HUBS[m].name}'s USB hub is cabled to ${cs.map(c=>`${c.c} (on ${c.u})`).join(' and ')}. The monitor's ${m==='dell'?'USB selection':'KVM'} setting decides which one gets its ports; when it switches away from the PC, those devices disappear here.`)}
+ if(parent.dell==='msi')add('warn',"The Dell's hub would sit behind the MSI's USB 2.0 hub, so its USB 3 ports drop to USB 2 speed.");
+ // USB 2 lanes
+ const lane={};for(const m in HUBS){const r=root(m);if(!r)continue;(lane[r]=lane[r]||{mons:[],bw:0});lane[r].mons.push(m);
+  Wd.devs.filter(x=>HUBS[m].downs.includes(x.sock)&&!x.ss).forEach(x=>lane[r].bw+=x.bw)}
+ for(const r in lane){const ln=lane[r],bw=Math.round(ln.bw);
+  if(ln.mons.length>1)add('warn',`${ln.mons.map(m=>HUBS[m].name).join(' and ')} would share one 480 Mbps USB 2 link back to the computer (about ${bw} Mbps in use now), and the second monitor's ports would follow the first one's input switching.`);
+  if(bw>480)add('bad',`USB 2 devices through the ${HUBS[r].name} need about ${bw} Mbps, more than the 480 Mbps link. Expect dropouts; move the webcam or storage to a PC port.`);
+  else if(bw>384)add('warn',`USB 2 devices through the ${HUBS[r].name} use about ${bw} of 480 Mbps. Adding another camera or drive there may cause dropouts.`)}
+ // tiers
+ Wd.devs.forEach(x=>{let m=HUBS[monOfPort(x.sock)]?monOfPort(x.sock):null,t=0,s=x.sock,g=0;while(m&&g++<4){t+=HUBS[m].tiers[s]||1;const h=hosts[m][0];if(!h)break;s=h.h;m=monOfPort(s)}if(t>5)add('bad',`${x.name} would be ${t} hubs deep; USB allows 5.`)});
+ // video
+ Wd.links.filter(l=>l.t==='man').forEach(l=>{const a=PORTS[l.a],b=PORTS[l.b],src=has(a,'vout')?a:has(b,'vout')?b:null,dst=src===a?b:a;if(!src||!has(dst,'vin'))return;const m=dst.node;
+  if(src.node==='pc')add('info',`${pn(dst.id)} is fed by the motherboard's ${src.label}, which uses the Ryzen's integrated graphics, not the RTX 5070 Ti.`);
+  if(LIVE&&(src.node==='gpu'||src.node==='pc')&&!Wd.mon[m])add('warn',`Windows doesn't see the ${HUBS[m].name} right now, though a cable from the PC to its ${dst.label} is drawn. Is it off, or is that cable elsewhere?`);
+  if(LIVE&&(src.node==='gpu'||src.node==='pc')&&Wd.mon[m]){const c=Wd.mon[m].conn,f=dst.f==='C'?'DisplayPort':dst.f==='DP'?'DisplayPort':'HDMI';if(c&&c!=='other'&&!c.startsWith(f))add('warn',`Windows says the ${HUBS[m].name} is connected over ${c}, but the drawn cable goes to its ${dst.label}.`)}});
+ const macC=Wd.links.filter(l=>l.t==='man'&&[l.a,l.b].some(s=>PORTS[s].node==='mac')&&[l.a,l.b].some(s=>s==='dc'||s==='mc'));
+ if(macC.length>1)add('info','The MacBook is on both monitors\' USB-C. Each can charge it at up to 90 W; it draws from one at a time.');
+ const g=Wd.links.reduce((s,l)=>s+(l.t!=='bt'&&PORTS[l.a]&&!l.okA?1:0)+(PORTS[l.b]&&!l.okB?1:0),0);
+ if(g)add('info',`${g} cable end${g>1?'s are':' is a'} guess${g>1?'es':''} (gold dashed rings). Click a ring to confirm it, or drag the end to the right socket.`);
+ const seen=new Set();return out.filter(w=>!seen.has(w.msg)&&seen.add(w.msg))}
+function pairCheck(p,q){const blk=[],warn=[],note=[];let name='';
+ const nm=x=>x.dev?x.dev.name:pn(x.id);
+ if(!p||!q){blk.push('Pick a socket.');return{blk,warn,note,name}}
+ if(p.id===q.id){blk.push('Both ends are the same socket.');return{blk,warn,note,name}}
+ for(const x of[p,q])if(x.nc||x.kind==='chip'){blk.push(`${nm(x)} isn't a connector a cable goes into.`);return{blk,warn,note,name}}
+ const dv=p.dev?p:q.dev?q:null;
+ if(dv){const s=dv===p?q:p,d=dv.dev;
+  if(d.isHub&&!d.manual&&HUBS[monOfPort(s.id)]&&HUBS[monOfPort(s.id)].ups.includes(s.id)){name='hub';note.push(`This tells the map that this hub (${d.vp}) is the ${HUBS[monOfPort(s.id)].name}'s built-in hub. Devices on it will show on that monitor's ports from now on.`);return{blk,warn,note,name,ident:monOfPort(s.id)}}
+  if(dv.f==='J'){if(!has(s,'aout')&&!has(s,'ain'))blk.push('A 3.5 mm plug needs an audio jack.');name='3.5 mm';return{blk,warn,note,name}}
+  const sm=monOfPort(s.id);
+  if(has(s,'up')&&sm){blk.push(`${plab(s)} is a ▲ upstream port: it's where the ${HUBS[sm].name} connects to a computer, so data and power only flow into the monitor there. ${d.name} would get nothing. Plug it into one of the ▼ devices ports (${HUBS[sm].downs.map(x=>plab(PORTS[x])).join(', ')}).`);return{blk,warn,note,name:'USB plug'}}
+  if(!has(s,'host'))blk.push(`${d.name} needs a USB port that supplies power and data (a computer's port or a monitor's downstream port). ${plab(s)} is ${has(s,'up')?'an upstream port: it connects the monitor to a computer':'not a USB host port'}.`);
+  if(s.f==='C')note.push('Needs a USB-A to USB-C adapter.');name='USB plug';return{blk,warn,note,name}}
+ const usbF=['A','B','C'],vidF=['DP','HDMI','C'];
+ const pv=has(p,'vout')||has(p,'vin'),qv=has(q,'vout')||has(q,'vin'),pu=has(p,'host')||has(p,'up'),qu=has(q,'host')||has(q,'up');
+ if(p.f==='J'||q.f==='J'){if(p.f!==q.f){blk.push("An audio jack only takes a 3.5 mm plug.");return{blk,warn,note,name}}
+  name='3.5 mm audio';const o=[p,q].filter(x=>has(x,'aout')).length,i=[p,q].filter(x=>has(x,'ain')).length;if(o===2&&i===0)warn.push('Both ends are audio outputs. Connecting two outputs does nothing useful and can strain them.');return{blk,warn,note,name}}
+ // USB-C to USB-C between a computer and a monitor carries everything
+ if(p.f==='C'&&q.f==='C'){const host=has(p,'host')?p:has(q,'host')?q:null,dev=host===p?q:p;
+  if(!host||!has(dev,'up')){blk.push(host?'Both ends are computer-side USB-C ports. Two hosts can\'t talk over a plain USB-C cable.':'Neither end is a computer or hub port.');return{blk,warn,note,name}}
+  name=has(host,'vout')&&has(dev,'vin')?'USB-C · video, USB, 90 W':'USB-C';
+  if(has(dev,'vin')&&has(host,'vout')){note.push(`Carries the picture (DisplayPort Alt Mode), the monitor's USB hub and up to 90 W of charging from the ${HUBS[monOfPort(dev.id)].name}'s own supply.`);
+   if(host.node==='pc')note.push("The picture would come from the Ryzen's integrated graphics, not the RTX 5070 Ti.");if(host.node==='mac')note.push('Use a USB-C cable rated for video (USB 3/4 or Thunderbolt); a charge-only cable carries power but no picture.')}
+  return{blk,warn,note,name}}
+ if(pv&&qv&&vidF.includes(p.f)&&vidF.includes(q.f)&&(p.f!=='C'||q.f!=='C')){
+  const out=has(p,'vout')?p:has(q,'vout')?q:null,inn=has(p,'vin')?p:has(q,'vin')?q:null;
+  if(!out||!inn||out===inn){blk.push(out?'Both ends are video outputs; one end must be a monitor input.':'Both ends are monitor inputs. Neither monitor has a video output to daisy-chain from.');return{blk,warn,note,name}}
+  const f=[out.f,inn.f].sort().join('-');name={'DP-DP':'DisplayPort','HDMI-HDMI':'HDMI 2.1','C-DP':'USB-C to DisplayPort','C-HDMI':'USB-C to HDMI','DP-HDMI':'DP to HDMI adapter'}[f]||'video';
+  if(f==='DP-HDMI')warn.push(out.f==='DP'?"DisplayPort to HDMI needs an active adapter for 5120×1440 at high refresh rates; cheap passive ones often cap at 60 Hz or lower.":"HDMI out to a DisplayPort input needs an active converter; it won't work with a plain cable.");
+  if(out.node==='pc')note.push("This output uses the Ryzen's integrated graphics, not the RTX 5070 Ti. Fine for desktop work, slow for games.");
+  return{blk,warn,note,name}}
+ if(pu&&qu&&usbF.includes(p.f)&&usbF.includes(q.f)){
+  if(p.f==='A'&&q.f==='A'){blk.push("USB-A to USB-A isn't a standard cable. Joining two host ports can short their 5 V supplies.");return{blk,warn,note,name}}
+  if(p.f==='B'&&q.f==='B'){blk.push("Both ends are USB-B upstream ports. Upstream ports plug into a computer or a hub's downstream port; two of them can't talk to each other. To chain the monitors' hubs, run a USB-A to USB-B cable from one monitor's USB-A port to the other's USB-B.");return{blk,warn,note,name}}
+  const host=has(p,'host')?p:has(q,'host')?q:null,dev=host===p?q:p;
+  if(!host){blk.push("Both ends are upstream (device-side) ports. One end must be a computer's USB port or a hub's downstream port.");return{blk,warn,note,name}}
+  if(!has(dev,'up')){blk.push(`Both ends are host ports (${plab(p)} and ${plab(q)}). One end must be a monitor's upstream port.`);return{blk,warn,note,name}}
+  const hm=monOfPort(host.id),dm=monOfPort(dev.id);
+  name=`USB ${host.f}–${dev.f}`+([host.kind,dev.kind].every(k=>/usbA3|usbB3|usbC|tb/.test(k))?' · 5 Gbps':' · USB 2.0');
+  if(hm&&hm===dm)blk.push(`That connects the ${HUBS[hm].name}'s hub to itself, a loop USB can't use.`);
+  if(dev.f==='C'&&host.f==='A')note.push("A USB-A to USB-C cable gives the monitor's hub a USB connection only: no picture and no charging.");
+  return{blk,warn,note,name}}
+ blk.push(`${plab(p)} and ${plab(q)} don't go together: ${p.f==='N'?'':p.f+' and '+q.f+' connectors carry different things.'}`);return{blk,warn,note,name}}
+/* evaluate a proposed change: returns lists and an apply(layout, confirmed) */
+function evaluate(pr){
+ const res={blk:[],warn:[],note:[],bad:[],info:[]};let apply=null,title='',from='',to=pn(pr.to),name='';
+ const tp=getP(pr.to);const occAt=(s,except)=>(W.occ[s]||[]).filter(l=>l!==except&&l.t!=='bt');
+ const merge=c=>{res.blk.push(...c.blk);res.warn.push(...c.warn);res.note.push(...c.note);name=c.name;return c};
+ if(pr.mode==='new'&&(getP(pr.from).dev||tp.dev)){const d=getP(pr.from).dev?getP(pr.from):tp,s=d===tp?pr.from:pr.to;return evaluate({mode:'dev',D:d.dev,to:s})}
+ if(pr.mode==='move'&&(pr.link.t==='dev'||pr.link.t==='mdev'))return evaluate({mode:'dev',D:pr.link.dev,to:pr.to});
+ if(pr.mode==='new'){title='Add a cable';from=pn(pr.from);merge(pairCheck(getP(pr.from),tp));
+  const rep=[...occAt(pr.from),...occAt(pr.to)];rep.forEach(l=>{if(l.t==='man')res.warn.push(`Replaces the cable at ${pn(l.a)} ↔ ${pn(l.b)}.`);else res.blk.push(`${pn(otherEnd(l,l.a===pr.to||l.b===pr.to?pr.to:pr.from))} is plugged in there right now (Windows sees it). Unplug it first, or drag it to where it really is.`)});
+  apply=(Ly,ok)=>{const kill=new Set(rep.filter(l=>l.t==='man').map(l=>l.i));Ly.cables=Ly.cables.filter((c,i)=>!kill.has(i));Ly.cables.push({a:pr.from,b:pr.to,okA:ok,okB:ok,src:'Added by you'})}}
+ else if(pr.mode==='move'){const l=pr.link,fixed=pr.end==='a'?l.b:l.a;from=pn(fixed);title='Move a cable end';
+  if(l.t==='hubup'&&pr.end==='b'&&!HUBS[l.mon].ups.includes(pr.to))res.blk.push(`This is the ${HUBS[l.mon].name}'s USB hub cable; its monitor end has to be one of that monitor's upstream ports (${HUBS[l.mon].ups.map(s=>PORTS[s].label).join(', ')}).`);
+  merge(pairCheck(getP(fixed),tp));
+  const rep=occAt(pr.to,l);rep.forEach(o=>{if(o.t==='man')res.warn.push(`Replaces the cable at ${pn(o.a)} ↔ ${pn(o.b)}.`);else res.blk.push(`${pn(otherEnd(o,pr.to))} is in ${pn(pr.to)} right now (Windows sees it). Drag that one first.`)});
+  apply=(Ly,ok)=>{if(l.t==='man'){const c=Ly.cables[l.i];c[pr.end]=pr.to;c[pr.end==='a'?'okA':'okB']=ok;const kill=new Set(rep.filter(o=>o.t==='man').map(o=>o.i));Ly.cables=Ly.cables.filter((x,i)=>!kill.has(i))}
+   else if(l.t==='hubup'){if(pr.end==='b')Ly.hubUp[l.mon]={s:pr.to,ok};else W.hubs[l.mon].keys.forEach(k=>Ly.portMap[k]={s:pr.to,ok})}}}
+ else if(pr.mode==='dev'){const Dv=pr.D;title=Dv.sock?'Move a device':'Place a device';from=Dv.name;
+  const plug={id:'dev:'+Dv.id,dev:Dv,f:Dv.plug==='plugJ'?'J':'A',r:['dev'],kind:Dv.plug||'plug2'};
+  const c=merge(pairCheck(plug,tp));
+  if(c.ident){title='Identify a monitor hub';apply=(Ly,ok)=>{Ly.hubIdent[Dv.vp]=c.ident;Ly.hubUp[c.ident]={s:pr.to,ok}}}
+  else{const others=occAt(pr.to).filter(o=>o.dev!==Dv);
+   others.forEach(o=>{if(o.dev)res.warn.push(`${o.dev.name} is mapped to ${pn(pr.to)} now; it swaps to ${Dv.sock?pn(Dv.sock):'the “not placed” tray'}.`);else if(o.t==='man')res.warn.push(`Replaces the cable at ${pn(o.a)} ↔ ${pn(o.b)}.`);else res.blk.push(`${pn(otherEnd(o,pr.to))} is in ${pn(pr.to)} right now (Windows sees it). Drag that one first.`)});
+   const ctl=Dv.key&&Dv.key.startsWith('R|')?CTRL[Dv.key.split('|')[1]]:null,tb=tp&&tp.bus&&tp.bus.replace(' via hub','');
+   if(ctl&&tb&&ctl!==tb)res.warn.push(`Windows sees ${Dv.name} on the ${ctl==='CPU'?"CPU's":"chipset's"} USB controller, but ${pn(pr.to)} is wired to the ${tb==='CPU'?'CPU':'chipset'}. It's probably in a different socket.`);
+   if(Dv.live)res.note.push(`Windows reports this on ${Dv.key.startsWith('R|')?'a PC USB controller port':HUBS[Dv.key.split(':')[0]].name+' hub port '+Dv.key.split(':')[1]}. The map will remember that this hub port is ${pn(pr.to)}, for anything plugged in there later.`);
+   apply=(Ly,ok)=>{const pre=k=>k.startsWith('R|')?k.split('|').slice(0,2).join('|')+'|':k.split(':')[0]+':';
+    const setDev=(X,s,okk)=>{if(X.manual){Ly.devs[X.idx].sock=s;Ly.devs[X.idx].ok=okk;return}
+     const old=Ly.portMap[X.key]&&Ly.portMap[X.key].s;
+     if(s)for(const k of Object.keys(Ly.portMap))if(k!==X.key&&pre(k)===pre(X.key)&&Ly.portMap[k].s===s){if(old)Ly.portMap[k]={s:old,ok:false};else delete Ly.portMap[k]}
+     if(s)Ly.portMap[X.key]={s,ok:okk};else delete Ly.portMap[X.key]};
+    others.forEach(o=>{if(o.dev)setDev(o.dev,Dv.sock||null,false);else if(o.t==='man')Ly.cables[o.i]=null});Ly.cables=Ly.cables.filter(Boolean);setDev(Dv,pr.to,ok)}}}
+ else if(pr.mode==='hub'){const m=pr.D.hubFor;title=`Place the ${HUBS[m].name} hub`;from=HUBS[m].name+' USB hub';merge(pairCheck(tp,PORTS[LAYOUT.hubUp[m].s]));
+  apply=(Ly,ok)=>pr.D.keys.forEach(k=>Ly.portMap[k]={s:pr.to,ok})}
+ if(apply&&!res.blk.length){const before=new Set(warnings(W).map(w=>w.msg)),L2=clone(LAYOUT);apply(L2,true);
+  warnings(world(DATA,L2)).filter(w=>!before.has(w.msg)&&!/guess/.test(w.msg)).forEach(w=>(w.lvl==='bad'?res.bad:w.lvl==='warn'?res.warn:res.info).push(w.msg))}
+ return Object.assign(res,{apply,title,from,to,name})}
+/* ================= drawing ================= */
+const shape=p=>{const k=p.kind,m='fill="var(--metal)"';switch(k){
+ case'usbA3':case'usbA3r':case'usbA2':return`<rect x="-19" y="-8" width="38" height="16" rx="2" ${m}/><rect x="-14" y="-3" width="28" height="5" fill="${k=='usbA3'?'#2f6fe0':k=='usbA3r'?'#e5484d':'#15171a'}"/>`;
+ case'usbC':case'tb':return`<rect x="-14" y="-6" width="28" height="12" rx="6" ${m}/><rect x="-8" y="-1.5" width="16" height="3" rx="1.5" fill="#15171a"/>`;
+ case'hdmi':return`<path d="M-24 -8H24V2L18 8H-18L-24 2Z" ${m}/><rect x="-17" y="-3" width="34" height="4" fill="#15171a"/>`;
+ case'dp':return`<path d="M-22 -8H22V8H-15L-22 1Z" ${m}/><rect x="-15" y="-3" width="30" height="4" fill="#15171a"/>`;
+ case'rj45':return`<rect x="-17" y="-15" width="34" height="30" rx="2" ${m}/><path d="M-12 -10H12V6H6V10H-6V6H-12Z" fill="#15171a"/>`;
+ case'jackG':case'jackP':case'jackK':return`<circle r="11" fill="${k=='jackG'?'#5bbf6a':k=='jackP'?'#e889b0':'#4a4f57'}"/><circle r="4.5" fill="#0b0c0e"/>`;
+ case'sma':return`<circle r="11" fill="#d4a94a"/><circle r="4" fill="#6b5420"/>`;
+ case'btn':return`<rect x="-11" y="-11" width="22" height="22" rx="3" fill="#4a4f57"/><circle r="5" fill="#9aa3ad"/>`;
+ case'lock':return`<rect x="-7" y="-4" width="14" height="8" rx="2" fill="#0b0c0e" stroke="#5a6069"/>`;
+ case'magsafe':return`<rect x="-13" y="-5" width="26" height="10" rx="5" fill="#0b0c0e" stroke="#5a6069"/>`;
+ case'usbB3':return`<path d="M-12 -12H12V12H-12Z" ${m}/><path d="M-7 -7H7V1H3V7H-3V1H-7Z" fill="#2f6fe0"/>`;
+ case'usbB2':return`<path d="M-11 -10H7L11 -6V10H-11Z" ${m}/><rect x="-6" y="-5" width="12" height="10" fill="#15171a"/>`;
+ case'ac':return`<rect x="-17" y="-13" width="34" height="26" rx="4" fill="#0b0c0e" stroke="#5a6069"/><rect x="-9" y="-4" width="3" height="8" fill="#9aa3ad"/><rect x="6" y="-4" width="3" height="8" fill="#9aa3ad"/><rect x="-1.5" y="-10" width="3" height="5" fill="#9aa3ad"/>`;
+ case'chip':return`<rect x="-64" y="-18" width="128" height="36" rx="4" fill="#3a4048" stroke="#596170"/><text class="lbl" text-anchor="middle" y="5" style="fill:var(--onbody)">${esc(p.label)}</text>`;
+ default:return`<rect x="-14" y="-7" width="28" height="14" rx="2" fill="#15171a" stroke="var(--metal)"/>`}};
+const linkKind=l=>{if(l.t==='bt')return'bt';const a=getP(l.a),b=getP(l.b);if(!a||!b)return'usb2';
+ if(l.dev)return l.dev.plug==='plugJ'?'audio':l.dev.ss?'usb3':'usb2';
+ if(a.f==='J')return'audio';if(a.f==='C'&&b.f==='C'&&(has(a,'vin')||has(b,'vin')))return'usbc';
+ if([a.f,b.f].some(f=>f==='DP'||f==='HDMI'))return'video';
+ return[a.kind,b.kind].every(k=>/usbA3|usbB3|usbC|tb/.test(k))?'usb3':'usb2'};
+const printed=l=>{if(l.t==='bt')return'Bluetooth';if(l.dev)return l.dev.plug==='plugJ'?'3.5 mm':`USB · ${l.dev.speed}`;const c=pairCheck(getP(l.a),getP(l.b));return c.name||'cable'};
+function route(l,slots){const a=getP(l.a),b=getP(l.b);const av=a.dir[0]===0,bv=b.dir[0]===0;
+ if(av&&bv){if(a.dir[1]===b.dir[1]){const k=slots.same=(slots.same||0)+1,ly=a.dir[1]>0?Math.max(a.y,b.y)+250+k*7:Math.min(a.y,b.y)-40-k*7;return[[a.x,a.y],[a.x,ly],[b.x,ly],[b.x,b.y]]}
+  if(Math.abs(a.x-b.x)<1)return[[a.x,a.y],[b.x,b.y]];const k=slots.mid=(slots.mid||0);slots.mid++;const ly=440+k*19;return[[a.x,a.y],[a.x,ly],[b.x,ly],[b.x,b.y]]}
+ if(!av&&!bv){const k=slots.h=(slots.h||0)+1,rx=Math.max(a.x,b.x),lx=rx-14-k*5;return[[a.x,a.y],[lx,a.y],[lx,b.y],[b.x,b.y]]}
+ return av?[[a.x,a.y],[a.x,b.y],[b.x,b.y]]:[[a.x,a.y],[b.x,a.y],[b.x,b.y]]}
+const inNode=(x,y)=>Object.values(NODES).some(n=>x>n.x&&x<n.x+n.w&&y>n.y&&y<n.y+n.h);
+/* Cable labels: try spots along every segment, on both sides of the line. Two labels may never touch,
+   nor sit on a panel, chip or device box; among the spots left, the one crossing the fewest other cables wins. */
+const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+function placeLabels(R){const out=new Map(),taken=[],G=3;
+ const solid=Object.values(NODES).map(n=>({x:n.x,y:n.y,w:n.w,h:n.h})).concat(Object.values(DYN).map(q=>({x:q.box[0],y:q.box[1],w:q.box[2],h:q.box[3]})));
+ const segs=[];R.forEach(([l,pts],ci)=>{for(let i=0;i<pts.length-1;i++){const[x1,y1]=pts[i],[x2,y2]=pts[i+1];segs.push({ci,x:Math.min(x1,x2)-3,y:Math.min(y1,y2)-3,w:Math.abs(x2-x1)+6,h:Math.abs(y2-y1)+6})}});
+ const todo=R.map(([l,pts],ci)=>({l,pts,ci,txt:l.dev?'':printed(l)})).filter(o=>o.txt).sort((a,b)=>b.txt.length-a.txt.length);
+ for(const o of todo){const w=o.txt.length*6.3+8;let best=null;
+  for(let i=0;i<o.pts.length-1;i++){const[x1,y1]=o.pts[i],[x2,y2]=o.pts[i+1],L=Math.hypot(x2-x1,y2-y1),hz=y1===y2;if(L<w+16)continue;
+   for(const t of[.5,.35,.65,.2,.8,.1,.9]){const cx=x1+(x2-x1)*t,cy=y1+(y2-y1)*t,along=L*Math.min(t,1-t);if(along<w/2+6)continue;
+    for(const side of[-1,1]){const box=hz?{x:cx-w/2,y:side<0?cy-19:cy+5,w,h:14}:{x:side<0?cx-19:cx+5,y:cy-w/2,w:14,h:w};
+     const pad={x:box.x-G,y:box.y-G,w:box.w+2*G,h:box.h+2*G};
+     if(taken.some(b=>hit(pad,b))||solid.some(b=>hit(box,b)))continue;
+     const cost=segs.filter(s=>s.ci!==o.ci&&hit(box,s)).length*10+Math.abs(t-.5)*4+(side>0?.5:0);
+     if(!best||cost<best.cost)best={cost,box,html:hz?`<text x="${cx}" y="${side<0?cy-7:cy+16}" text-anchor="middle">${esc(o.txt)}</text>`:`<text transform="translate(${side<0?cx-8:cx+16} ${cy}) rotate(-90)" text-anchor="middle">${esc(o.txt)}</text>`}}}}
+  if(best){taken.push(best.box);out.set(o.l,best.html)}}
+ return out}
+/* which end the data and power come from: the computer (or video source) end */
+const srcEnd=l=>{if(l.t==='bt'||l.dev||l.t==='hubup')return'a';const a=getP(l.a),b=getP(l.b);for(const r of['host','vout','aout']){if(has(a,r))return'a';if(has(b,r))return'b'}return'a'};
+const arrows=pts=>{let s='';for(let i=0;i<pts.length-1;i++){const[x1,y1]=pts[i],[x2,y2]=pts[i+1],L=Math.hypot(x2-x1,y2-y1);if(L<44)continue;
+ const n=Math.max(1,Math.floor(L/120)),ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+ for(let k=1;k<=n;k++){const t=k/(n+1),x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;if(inNode(x,y))continue;s+=`<path class="ar" d="M-6 -7L7 0L-6 7L-3 0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang})"/>`}}return s};
+const dirText=p=>{if(!p)return'';const m=monOfPort(p.id);
+ if(has(p,'up')&&m){const H=HUBS[m];return`<p class="m dirtxt up"><b>▲ Upstream (toward a computer).</b> This is where the ${esc(H.name)} connects to a PC or MacBook. Data and power flow from the computer into the monitor here, so a device plugged into this port gets nothing. Plug devices into the ▼ ports (${H.downs.map(s=>esc(plab(PORTS[s]))).join(', ')}).</p>`}
+ if(p.hub&&m){const H=HUBS[m],ups=upLinks(W,m).map(l=>pn(H.ups.includes(l.a)?l.b:l.a));return`<p class="m dirtxt dn"><b>▼ Downstream (toward devices).</b> Plug devices in here. They reach the computer that a ▲ port of the ${esc(H.name)} is cabled to${ups.length?` (now: ${esc(ups.join(', '))})`:', and right now none is, so they won\'t work'}.</p>`}
+ if(has(p,'host'))return`<p class="m dirtxt dn"><b>▼ Computer port.</b> Devices plug in here, and so does a monitor's ▲ upstream cable, to turn on that monitor's USB ports.</p>`;
+ if(has(p,'vout'))return'<p class="m dirtxt">Video out: the picture leaves here toward a monitor.</p>';if(has(p,'vin'))return'<p class="m dirtxt">Video in: the picture arrives here from a computer.</p>';return''};
+const svg=$('map');
+function layoutPills(){for(const k in DYN)delete DYN[k];const byNode={};
+ W.devs.forEach(x=>{const p=PORTS[x.sock];(byNode[p.node]=byNode[p.node]||[]).push(x)});
+ for(const [n,arr] of Object.entries(byNode)){arr.sort((a,b)=>PORTS[b.sock].x-PORTS[a.sock].x||PORTS[b.sock].y-PORTS[a.sock].y);
+  arr.forEach((x,k)=>{const p=PORTS[x.sock],down=p.dir===D,y=down?222+36*k:NODES[n].y-42-36*k;
+   DYN['dev:'+x.id]={id:'dev:'+x.id,dev:x,x:p.x,y:down?y:y+30,dir:down?U:D,f:x.plug==='plugJ'?'J':'A',r:['dev'],box:[p.x-10,y,108,30]}})}
+ W.tray.forEach((x,i)=>{const bx=908+(i%3)*194,by=852+Math.floor(i/3)*44;DYN['tray:'+i]={id:'tray:'+i,tray:x,x:bx+10,y:by+15,dir:L,f:'A',r:['dev'],dev:x.hubFor?null:x,box:[bx,by,184,32]}});
+ W.bt.forEach((b,i)=>{DYN['bt:'+i]={id:'bt:'+i,bt:b,x:700,y:822+44*i+15,dir:L,f:'N',r:[],box:[700,822+44*i,180,32]}})}
+function draw(){layoutPills();let cab='',h='';const slots={};const mac=NODES.mac;mac.sub=LAYOUT.mac==='air'?'Air · left side ports':'Pro · left side | right side';
+ const order=W.links.filter(l=>getP(l.a)&&getP(l.b)).sort((x,y)=>Math.min(getP(x.a).x,getP(x.b).x)-Math.min(getP(y.a).x,getP(y.b).x));
+ const RT=order.map(l=>[l,l.dev?[[getP(l.a).x,getP(l.a).y],[getP(l.b).x,getP(l.b).y]]:route(l,slots)]),LBL=placeLabels(RT);
+ RT.forEach(([l,pts])=>{const d='M'+pts.map(p=>p.join(' ')).join('L');
+  const k=linkKind(l),dim=l.off||(l.t==='man'&&LIVE&&(()=>{const v=[getP(l.a),getP(l.b)].find(x=>has(x,'vin'));const s=[getP(l.a),getP(l.b)].find(x=>has(x,'vout'));return v&&s&&(s.node==='gpu'||s.node==='pc')&&!W.mon[v.node]})());
+  cab+=`<g class="cable k-${k}${dim?' off':''}" data-h="c:${l.idx}"><path class="h" d="${d}"/><path class="c" d="${d}"/>${arrows(srcEnd(l)==='b'?pts.slice().reverse():pts)}<path class="hit" d="${d}"/>${LBL.get(l)||''}</g>`});
+ for(const [id,n] of Object.entries(NODES)){h+=`<g class="dev" data-h="n:${id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="var(--body)"/>`;
+  (n.cut||[]).forEach(c=>h+=`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" rx="6" fill="var(--cut)"/>`);
+  h+=`<text class="ttl" x="${n.x+16}" y="${n.y+26}">${esc(n.name)}</text><text class="sub" x="${n.x+16}" y="${n.y+45}">${esc(n.sub)}</text>`;
+  if((id==='dell'||id==='msi')&&LIVE){const hub=W.hubs[id],mon=W.mon[id];h+=`<text class="sub" x="${n.x+n.w-16}" y="${n.y+26}" text-anchor="end">${esc([mon?'seen on '+mon.conn:'not seen by Windows',hub?'USB hub on PC':'USB hub not on PC'].join(' · '))}</text>`}
+  h+='</g>'}
+ h+=`<text class="sub" x="48" y="866">Inside the case</text>`;
+ const ring=[];
+ for(const p of Object.values(PORTS)){if(hidden(p))continue;
+  h+=`<g class="port" data-h="p:${p.id}" transform="translate(${p.x} ${p.y})"><g class="shape"${p.rot?` transform="rotate(${p.rot})"`:''}>${shape(p)}</g>`;
+  if(p.kind!=='chip'&&p.label){const ly=p.dir===D?(p.rot?-28:p.kind==='usbA2'&&p.node==='msi'?-14:-22):(p.kind==='rj45'?29:/jack|sma|btn/.test(p.kind)?26:23);h+=`<text class="lbl" text-anchor="middle" y="${ly}">${esc(p.label)}</text>`}
+  h+='</g>'}
+ DIRG.forEach(g=>{const xs=g.ports.map(s=>PORTS[s].x),x1=Math.min(...xs)-16,x2=Math.max(...xs)+16,y=186;
+  h+=`<g class="dirg ${g.up?'up':'dn'}"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-4}" x2="${x1}" y2="${y}"/><line x1="${x2}" y1="${y-4}" x2="${x2}" y2="${y}"/><text x="${(x1+x2)/2}" y="${y+12}" text-anchor="middle">${g.up?'▲ computer':'▼ devices'}</text></g>`});
+ W.links.forEach(l=>{if(l.t==='bt')return;[['a',l.okA],['b',l.okB]].forEach(([e,ok])=>{const p=PORTS[l[e]];if(ok||!p)return;ring.push(`<circle data-h="g:${l.idx}:${e}" cx="${p.x}" cy="${p.y}" r="${p.kind==='rj45'?24:p.rot?20:/hdmi|dp/.test(p.kind)?27:/usbA/.test(p.kind)?23:18}" class="guess"><title>Guessed. Click to confirm</title></circle>`)})});
+ let pills='';
+ for(const q of Object.values(DYN)){const[x,y,w,hh]=q.box,o=q.dev||q.tray,isNew=o&&NEWIDS.has(o.id);
+  const t1=q.bt?q.bt.name:o.name,t2=q.bt?(q.bt.connected===false?'paired, not connected':q.bt.connected?'connected':'paired'):q.tray?(q.tray.hubFor?'drag to its PC socket':'drag onto its socket'):[o.speed,o.draw!=null?o.draw+' mA':''].filter(Boolean).join(' · ');
+  pills+=`<g class="pill${isNew?' new':''}${o&&o.manual?' man':''}" data-h="${q.bt?'b':'d'}:${q.id}"${q.bt&&q.bt.connected===false?' opacity=".55"':''}><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="7"/><text x="${x+10}" y="${y+13}">${esc(t1.length>(w>150?26:15)?t1.slice(0,w>150?25:14)+'…':t1)}</text><text class="s" x="${x+10}" y="${y+26}">${esc(t2)}</text></g>`}
+ const tray=`<text class="tray-t" x="906" y="838">${W.tray.length?'Not placed yet: drag each onto the socket it\'s in':'Everything Windows sees is placed.'}</text>`;
+ svg.innerHTML=cab+h+pills+ring.join('')+tray+'<path id="tmp" d=""/><circle id="tgt" r="0"/>';applySel()}
+/* ================= selection + inspector ================= */
+const rel=()=>{if(!sel)return null;const s=new Set(),c=new Set();const addL=l=>{c.add(l.idx);s.add(l.a);s.add(l.b)};
+ if(sel.t==='c')addL(W.links[sel.id]);if(sel.t==='p'||sel.t==='d')(W.occ[sel.id]||[]).forEach(addL),s.add(sel.id);
+ if(sel.t==='n')W.links.forEach(l=>{if([l.a,l.b].some(x=>PORTS[x]&&PORTS[x].node===sel.id))addL(l)});return{s,c}};
+function applySel(){const r=rel();svg.querySelectorAll('.cable').forEach(e=>e.classList.toggle('fade',!!r&&!r.c.has(+e.dataset.h.slice(2))));
+ svg.querySelectorAll('.port').forEach(e=>{const id=e.dataset.h.slice(2);e.classList.toggle('fade',!!r&&!r.s.has(id)&&!(sel.t==='n'&&PORTS[id].node===sel.id))});inspect()}
+function inspect(){const el=$('insp');
+ if(!sel){el.innerHTML=`<div><h3>Click anything in the diagram</h3><p class="m">Drag a cable end to move it. Drag from an empty socket to start a new cable. Drag a device onto the socket it's really in. Click a gold ring to confirm a guess. Each change shows its warnings before it's saved.</p></div><div><p class="m"><b>Recent changes</b></p>${LOG.length?`<ul>${LOG.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p class="m">${LIVE?'Nothing plugged or unplugged since this page opened.':'Live updates are off: this is the snapshot from '+esc(DTIME||'')+'.'}</p>`}</div>`;return}
+ if(sel.t==='c'){const l=W.links[sel.id];if(!l){sel=null;return inspect()}
+  const src=l.t==='hubup'?`Windows sees the ${HUBS[l.mon].name}'s hub on this PC`:l.t==='dev'?'Windows sees this device':l.t==='mdev'?'Added by you':l.t==='bt'?'Paired in Windows':l.src||'Added by you';
+  el.innerHTML=`<div><h3>${esc(printed(l))}</h3><p class="m">${esc(src)}</p>${[['a',l.okA],['b',l.okB]].filter(x=>!x[1]&&PORTS[l[x[0]]]).map(x=>`<p><span class="tag">guessed: ${esc(pn(l[x[0]]))}</span></p>`).join('')}</div><div><dl><dt>From</dt><dd>${esc(pn(l.a))}</dd><dt>To</dt><dd>${esc(pn(l.b))}</dd></dl>${l.t==='man'?`<p><button id="rm">Remove this cable</button></p>`:''}</div>`;
+  if(l.t==='man')$('rm').onclick=()=>commit(Ly=>{Ly.cables.splice(l.i,1)},'Removed a cable');return}
+ if(sel.t==='d'||sel.t==='b'){const q=DYN[sel.id];if(!q){sel=null;return inspect()}
+  if(q.bt){el.innerHTML=`<div><h3>${esc(q.bt.name)}</h3><p class="m">Bluetooth, through the RZ616 on the motherboard</p></div><div><p class="m">${q.bt.connected===false?'Paired but not connected right now.':q.bt.connected?'Connected.':'Paired.'}</p></div>`;return}
+  const o=q.dev||q.tray;
+  el.innerHTML=`<div><h3>${esc(o.name)}</h3><p class="m">${o.hubFor?'Monitor USB hub':o.manual?'Added by you':'USB '+esc(o.vp||'')}${o.sock?' · in '+esc(pn(o.sock)):' · not placed yet'}</p>${o.ok===false&&o.sock?'<p><span class="tag">socket guessed</span></p>':''}</div><div><dl>${o.speed?`<dt>Speed</dt><dd>${esc(o.speed)}</dd>`:''}${o.draw!=null?`<dt>Declares</dt><dd>${o.draw} mA${o.self?' (self-powered)':''}</dd>`:''}${o.bw?`<dt>USB 2 load</dt><dd>~${o.bw<1?'<1':Math.round(o.bw)} Mbps (estimate)</dd>`:''}${o.key?`<dt>Windows</dt><dd>${esc(o.key.startsWith('R|')?'PC USB controller port '+o.key.split('|')[2]:HUBS[o.key.split(':')[0]].name+' hub port '+o.key.split(':')[1])}</dd>`:''}${o.kids&&o.kids.length?`<dt>Behind it</dt><dd>${o.kids.map(k=>esc(k.name)).join('<br>')}</dd>`:''}</dl>${o.manual?'<p><button id="rmd">Remove this device</button></p>':''}</div>`;
+  if(o.manual)$('rmd').onclick=()=>commit(Ly=>{Ly.devs.splice(o.idx,1)},'Removed '+o.name);return}
+ if(sel.t==='n'){const n=NODES[sel.id],ls=W.links.filter(l=>[l.a,l.b].some(x=>PORTS[x]&&PORTS[x].node===sel.id));
+  el.innerHTML=`<div><h3>${esc(n.name)}</h3><p class="m">${esc(n.sub)}</p></div><div><p>${ls.length} cable${ls.length===1?'':'s'}</p><p class="m">${ls.map(l=>{const mine=PORTS[l.a]&&PORTS[l.a].node===sel.id?l.a:l.b;return esc(`${plab(PORTS[mine])} → ${pn(otherEnd(l,mine))}`)}).join('<br>')||'none'}</p></div>`;return}
+ const p=PORTS[sel.id],ls=W.occ[p.id]||[],load=W.devs.filter(x=>x.sock===p.id).reduce((s,x)=>s+x.draw,0);
+ el.innerHTML=`<div><h3>${esc(plab(p))}</h3><p class="m">${esc(NODES[p.node].name)}</p>${dirText(p)}${p.info?`<p class="m">${esc(p.info)}</p>`:''}</div><div><dl>${p.sp?`<dt>Type</dt><dd>${esc(p.sp)}</dd>`:''}${p.bus?`<dt>Controller</dt><dd>${esc(p.bus)}</dd>`:''}${p.limit?`<dt>Limit</dt><dd>${p.limit} mA</dd><dt>Load</dt><dd>${load} mA declared</dd>`:''}<dt>Goes to</dt><dd>${ls.map(l=>esc(pn(otherEnd(l,p.id)))).join('<br>')||'nothing'}</dd></dl>${p.nc||p.kind==='chip'?'':`<p class="m">${ls.length?'Drag from here to move this cable.':'Drag from here to add a cable.'}</p>`}</div>`}
+/* ================= dialog ================= */
+const dlg=$('dlg');
+function ask(html,buttons){return new Promise(res=>{dlg.innerHTML=html+`<div class="acts">${buttons.map((b,i)=>`<button data-i="${i}" class="${b.pri?'pri':''}"${b.dis?' disabled':''}>${esc(b.t)}</button>`).join('')}</div>`;
+ dlg.querySelectorAll('.acts button').forEach(b=>b.onclick=()=>{const chk=dlg.querySelector('#okchk'),v={i:+b.dataset.i,checked:chk?chk.checked:true,form:dlg};dlg.close();res(v)});
+ dlg.onclose=()=>res({i:-1});dlg.showModal();const f=dlg.querySelector('input,button.pri');if(f)f.focus()})}
+const list=(arr,cls)=>arr.length?`<ul>${arr.map(x=>`<li class="${cls}">${esc(x)}</li>`).join('')}</ul>`:'';
+async function propose(pr){const ev=evaluate(pr);if(!ev.apply&&!ev.blk.length)return;
+ const blocked=ev.blk.length>0,problems=ev.bad.length>0;
+ const html=`<h3>${esc(ev.title)}</h3><p>${esc(ev.from)} → <b>${esc(ev.to)}</b></p>${ev.name&&!blocked?`<p class="small">Cable: ${esc(ev.name)}</p>`:''}
+  ${blocked?'<p><b>This can\'t work:</b></p>':''}${list(ev.blk,'bad')}${list(ev.bad,'bad')}${list(ev.warn,'warn')}${list(ev.info.concat(ev.note),'info')}
+  ${!blocked&&!problems&&!ev.warn.length?'<p class="small">No problems found.</p>':''}
+  ${blocked?'':'<label><input type="checkbox" id="okchk" checked> This is how it\'s actually plugged in (not a guess)</label>'}`;
+ const r=await ask(html,blocked?[{t:'Close',pri:true}]:[{t:'Cancel'},{t:problems?'Do it anyway':(ev.title.startsWith('Add')?'Add cable':'Save'),pri:true}]);
+ if(!blocked&&r.i===1)commit(Ly=>ev.apply(Ly,r.checked),ev.title+': '+ev.from+' → '+ev.to)}
+async function confirmGuess(l,end){const s=l[end],other=otherEnd(l,s);
+ const r=await ask(`<h3>Confirm this socket</h3><p>Is the cable from <b>${esc(pn(other))}</b> plugged into <b>${esc(pn(s))}</b>?</p><p class="small">If not, cancel and drag the cable end onto the right socket.</p>`,[{t:'Cancel'},{t:"Yes, that's where it is",pri:true}]);
+ if(r.i!==1)return;commit(Ly=>{if(l.t==='man')Ly.cables[l.i][end==='a'?'okA':'okB']=true;else if(l.t==='hubup'){if(end==='b')Ly.hubUp[l.mon].ok=true;else W.hubs[l.mon].keys.forEach(k=>Ly.portMap[k]&&(Ly.portMap[k].ok=true))}
+  else if(l.t==='dev')Ly.portMap[l.dev.key].ok=true;else if(l.t==='mdev')Ly.devs[l.dev.idx].ok=true},'Confirmed '+pn(s))}
+/* ================= commit, undo, save ================= */
+let saveT=null;
+function save(){try{localStorage.setItem('desk-wiring-v3',JSON.stringify(LAYOUT))}catch(e){}
+ if(LIVE){clearTimeout(saveT);saveT=setTimeout(()=>fetch('/api/layout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(LAYOUT)}).catch(()=>toast('Could not save to the local app; kept in this browser.')),300)}}
+function commit(fn,msg){HIST.push(clone(LAYOUT));if(HIST.length>50)HIST.shift();const L2=clone(LAYOUT);fn(L2);LAYOUT=L2;save();sel=null;refresh();toast(msg,true)}
+$('undo').onclick=()=>{if(!HIST.length)return;LAYOUT=HIST.pop();save();sel=null;refresh();toast('Undone')};
+function toast(msg,undo){const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>Undo</button>':''}`;
+ if(undo)t.querySelector('button').onclick=()=>{$('undo').click();t.remove()};$('toasts').prepend(t);setTimeout(()=>t.remove(),6000);while($('toasts').children.length>4)$('toasts').lastChild.remove()}
+/* ================= pointer interaction ================= */
+const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
+let down=null,drag=null;
+svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-h]');if(!t||e.button!==0)return;e.preventDefault();down={h:t.dataset.h,x:e.clientX,y:e.clientY};try{svg.setPointerCapture(e.pointerId)}catch(err){}});
+svg.addEventListener('pointermove',e=>{if(!down)return;if(!drag){if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<6)return;drag=startDrag(down.h);if(!drag){down=null;return}}moveDrag(e)});
+svg.addEventListener('pointerup',e=>{const d=drag,h=down&&down.h;down=null;drag=null;$('tmp').setAttribute('d','');$('tgt').setAttribute('r',0);if(d){if(d.target)finishDrag(d);return}if(h)clickOn(h)});
+svg.addEventListener('pointercancel',()=>{down=null;drag=null;$('tmp').setAttribute('d','');$('tgt').setAttribute('r',0)});
+function startDrag(h){const[t,...rest]=h.split(':');const id=rest.join(':');
+ if(t==='g'){const[i,end]=rest;const l=W.links[+i];return mk(l.dev?{mode:'dev',D:l.dev,fixed:getP(otherEnd(l,l[end]))}:{mode:'move',link:l,end,fixed:getP(end==='a'?l.b:l.a)})}
+ if(t==='p'){const p=PORTS[id];if(p.nc||p.kind==='chip')return null;const ls=(W.occ[id]||[]).filter(l=>l.t!=='bt');
+  if(ls.length){const l=ls[0];if(l.dev)return mk({mode:'dev',D:l.dev,fixed:getP(l.b)});const end=l.a===id?'a':'b';return mk({mode:'move',link:l,end,fixed:getP(end==='a'?l.b:l.a)})}
+  return mk({mode:'new',from:id,fixed:p})}
+ if(t==='d'){const q=DYN[id];if(!q)return null;const o=q.dev||q.tray;if(q.tray&&q.tray.hubFor)return mk({mode:'hub',D:q.tray,fixed:q});return mk({mode:'dev',D:o,fixed:q})}
+ return null;function mk(o){sel=null;svg.querySelectorAll('.cable,.port').forEach(e=>e.classList.remove('fade'));return o}}
+function moveDrag(e){const p=toSvg(e),f=drag.fixed;let best=null,bd=30;
+ for(const q of Object.values(PORTS)){if(hidden(q)||q.nc||q.kind==='chip')continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q}}
+ if(drag.mode==='new')for(const q of Object.values(DYN)){if(!q.dev||q.tray)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q}}
+ drag.target=best&&best.id!==(drag.mode==='new'?drag.from:'')?best:null;const tx=drag.target?drag.target.x:p.x,ty=drag.target?drag.target.y:p.y;
+ $('tmp').setAttribute('d',`M${f.x} ${f.y}L${tx} ${ty}`);const g=$('tgt');
+ if(drag.target){const ev=quick(drag);g.setAttribute('cx',tx);g.setAttribute('cy',ty);g.setAttribute('r',22);g.setAttribute('stroke',ev?'var(--bad)':'var(--ok)')}else g.setAttribute('r',0)}
+function quick(d){const t=d.target;try{if(d.mode==='new')return pairCheck(getP(d.from),t).blk.length;if(d.mode==='move')return pairCheck(d.fixed,t).blk.length;
+ if(d.mode==='hub')return pairCheck(t,PORTS[LAYOUT.hubUp[d.D.hubFor].s]).blk.length;return pairCheck({id:'x',dev:d.D,f:d.D.plug==='plugJ'?'J':'A',r:['dev']},t).blk.length}catch(e){return 1}}
+function finishDrag(d){const to=d.target.id;
+ if(d.mode==='new')return propose({mode:'new',from:d.from,to});
+ if(d.mode==='move'){if(d.link[d.end]===to)return;return propose({mode:'move',link:d.link,end:d.end,to})}
+ if(d.mode==='hub')return propose({mode:'hub',D:d.D,to});
+ if(d.D.sock===to)return;return propose({mode:'dev',D:d.D,to})}
+function clickOn(h){const[t,...rest]=h.split(':');const id=rest.join(':');
+ if(t==='g'){const l=W.links[+rest[0]];return confirmGuess(l,rest[1])}
+ const next=t==='c'?{t:'c',id:+id}:t==='p'?{t:'p',id}:t==='n'?{t:'n',id}:(t==='d'||t==='b')?{t,id}:null;
+ sel=next&&sel&&next.t===sel.t&&next.id===sel.id?null:next;applySel()}
+/* ================= power cards, figures, table ================= */
+function meter(label,v,lim,who){const pc=lim?v/lim:0,col=pc>1?'var(--bad)':pc>.8?'var(--warn)':'var(--ok)';
+ return`<div class="meter"><span>${esc(label)}</span><span class="b"><i style="width:${Math.min(100,pc*100).toFixed(1)}%;background:${col}"></i></span><span class="n">${v} / ${lim} mA</span>${who?`<span class="who">${esc(who)}</span>`:''}</div>`}
+function panels(){const ws=warnings(W);let html='';const tot={};
+ for(const m in HUBS){const H=HUBS[m];let t=0,bw=0,rows='';const budget=H.downs.reduce((s,x)=>s+PORTS[x].limit,0);
+  H.downs.forEach(s=>{const ds=W.devs.filter(x=>x.sock===s),v=ds.reduce((a,x)=>a+x.draw,0);t+=v;ds.forEach(x=>{if(!x.ss)bw+=x.bw});rows+=meter(plab(PORTS[s]),v,PORTS[s].limit,ds.map(x=>x.name).join(', ')||'empty')});
+  const ups=upLinks(W,m).map(l=>{const h=H.ups.includes(l.a)?l.b:l.a,u=H.ups.includes(l.a)?l.a:l.b;return`${pn(h)} → ${PORTS[u].label}`});tot[m]={t,budget};
+  html+=`<div class="card"><h3>${esc(H.name)} hub</h3><p class="m">Self-powered USB ${H.usb2?'2.0':'3.0'} hub. Upstream: ${ups.length?esc(ups.join('; ')):'none'}.${LIVE?(W.hubs[m]?' Windows sees it on this PC.':' Windows doesn\'t see it on this PC right now.'):''}</p>${rows}<div class="meter" style="border-top:1px solid var(--rule);margin-top:6px;padding-top:10px"><b>Hub total</b><span class="b"><i style="width:${(t/budget*100).toFixed(1)}%"></i></span><span class="n"><b>${t} mA</b></span><span class="who">${(t*5/1000).toFixed(1)} W of ${(budget*5/1000).toFixed(1)} W across its ports${bw?` · USB 2 link ~${Math.round(bw)} of 480 Mbps (estimate)`:''}</span></div></div>`}
+ let rows='';Object.values(PORTS).filter(p=>(p.node==='pc'||p.node==='front')&&p.limit).forEach(p=>{const ls=W.occ[p.id];if(!ls)return;const ds=W.devs.filter(x=>x.sock===p.id),v=ds.reduce((a,x)=>a+x.draw,0);
+  rows+=meter((p.node==='front'?'Front ':'')+p.label,v,p.limit,ls.map(l=>pn(otherEnd(l,p.id))+(l.t==='hubup'?' (self-powered hub: next to nothing from the PC)':'')).join(', '))});
+ html+=`<div class="card"><h3>PC USB ports</h3><p class="m">Ports with something plugged in. Onboard audio, Bluetooth and RGB controllers add 300 mA internally.</p>${rows||'<p class="m">Nothing plugged into the PC directly.</p>'}</div>`;
+ const macL=W.links.filter(l=>[l.a,l.b].some(s=>PORTS[s]&&PORTS[s].node==='mac'));
+ html+=`<div class="card"><h3>MacBook</h3><p class="m">Windows can't see the MacBook, so these cables are as you've set them.</p>${macL.map(l=>{const mp=PORTS[l.a].node==='mac'?l.a:l.b,o=otherEnd(l,mp);return`<p class="small">${esc(plab(PORTS[mp]))} → ${esc(pn(o))}${o==='dc'||o==='mc'?': video, the monitor\'s USB hub (when selected) and up to 90 W charging':''}</p>`}).join('')||'<p class="m">Not connected.</p>'}</div>`;
+ $('power').innerHTML=html;
+ const issues=ws.filter(w=>w.lvl==='bad'||w.lvl==='warn');
+ if(!ws.some(w=>w.lvl==='bad'))ws.push({lvl:'ok',msg:`Power is fine. The Dell's hub carries ${tot.dell.t} mA declared (${(tot.dell.t*5/1000).toFixed(1)} W, ${Math.round(tot.dell.t/tot.dell.budget*100)}% of its ports' combined budget) and no port is over its limit. Real draw is usually well under the declared figures.`});
+ $('warns').innerHTML=ws.map(w=>`<li class="${w.lvl}">${esc(w.msg)}</li>`).join('');
+ const mons=Object.keys(W.mon).length,dn=HUBS.dell.downs.filter(s=>W.devs.some(x=>x.sock===s)).length;
+ $('figs').innerHTML=[[LIVE?`${mons} of 2`:'2','monitors seen by Windows on the RTX 5070 Ti'],[`${dn} of 5`,'Dell USB ports in use'],[`${tot.dell.t} mA`,`declared on the Dell hub, of ${tot.dell.budget.toLocaleString()} mA`],[`${issues.length}`,'warnings, see below the diagram'],[`${W.tray.length}`,'devices not placed yet']].map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+ const dellDevs=W.devs.filter(x=>HUBS.dell.downs.includes(x.sock)).length;
+ $('headline').textContent=`${mons>=2||!LIVE?'Both monitors run off the RTX 5070 Ti':mons===1?'One monitor is on the RTX 5070 Ti right now':'Windows sees no monitors right now'}; ${dellDevs} USB device${dellDevs===1?'':'s'} go through the Dell${issues.some(w=>w.lvl==='bad')?', and something needs fixing':issues.length?`, with ${issues.length} thing${issues.length>1?'s':''} worth checking`:' with power to spare'}`;
+ $('ctable').tBodies[0].innerHTML=W.links.filter(l=>l.t!=='bt').map(l=>`<tr><td>${esc(printed(l))}</td><td>${esc(pn(l.a))}${l.okA?'':' <span class="tag">guess</span>'}</td><td>${esc(pn(l.b))}${l.okB?'':' <span class="tag">guess</span>'}</td><td class="small">${esc(l.t==='man'?l.src||'Added by you':l.t==='mdev'?'Added by you':'Windows')}</td><td>${l.t==='man'?`<button data-rm="${l.i}">Remove</button>`:''}</td></tr>`).join('')}
+$('ctable').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)commit(Ly=>{Ly.cables.splice(+b.dataset.rm,1)},'Removed a cable')});
+/* ================= status, live data, activity ================= */
+function status(){const s=$('status');s.classList.toggle('live',LIVE);s.querySelector('span').textContent=LIVE?`Live · last change ${DTIME?DTIME.slice(11,19):'…'}`:DTIME?`Snapshot from ${DTIME.replace('T',' ').slice(0,16)} · open Wire Mess for live updates`:'No live data · open Wire Mess.exe to read this PC'}
+function diffLog(){const now=new Map(W.devs.concat(W.tray).filter(x=>x.live&&!x.hubFor).map(x=>[x.id,x]));
+ if(PREV){for(const [id,x] of now)if(!PREV.has(id)){NEWIDS.add(id);setTimeout(()=>NEWIDS.delete(id),20000);const m=`${clock()} Plugged in: ${x.name}${x.sock?' → '+pn(x.sock):' (not placed yet)'}`;LOG.unshift(m);toast(m)}
+  for(const [id,x] of PREV)if(!now.has(id)){const m=`${clock()} Unplugged: ${x.name}${x.sock?' from '+pn(x.sock):''}`;LOG.unshift(m);toast(m)}
+  LOG=LOG.slice(0,30)}PREV=now}
+const clock=()=>new Date().toTimeString().slice(0,8);
+function refresh(){W=world(DATA,LAYOUT);diffLog();draw();panels();status();$('undo').disabled=!HIST.length;$('macModel').value=LAYOUT.mac||'pro'}
+$('macModel').onchange=e=>commit(Ly=>{Ly.mac=e.target.value},'MacBook set to '+(e.target.value==='air'?'Air':'Pro'));
+$('addDev').onclick=async()=>{const r=await ask(`<h3>Add a device</h3><p class="small">For things Windows can't see (headphones, a charger-only cable, a device on the MacBook). It goes to the “not placed” tray; drag it onto its socket.</p>
+ <div class="fld"><label for="nd">Name</label><input id="nd" maxlength="30" placeholder="e.g. Headphones"></div><div class="fld"><label for="nk">Plug</label><select id="nk"><option value="plug2">USB 2 plug</option><option value="plug3">USB 3 plug</option><option value="plugJ">3.5 mm plug</option></select></div>
+ <div class="fld"><label for="nm">Declared power (mA, optional)</label><input id="nm" type="number" min="0" max="5000" step="10"></div><div class="fld"><label for="nb">USB 2 bandwidth (Mbps, optional)</label><input id="nb" type="number" min="0" max="480"></div>`,[{t:'Cancel'},{t:'Add',pri:true}]);
+ if(r.i!==1)return;const f=r.form,name=f.querySelector('#nd').value.trim()||'New device';
+ commit(Ly=>{Ly.devs.push({id:'u'+Date.now().toString(36),name:name.slice(0,30),kind:f.querySelector('#nk').value,mA:+f.querySelector('#nm').value||0,bw:+f.querySelector('#nb').value||0,sock:null,ok:true})},'Added '+name+': drag it onto its socket')};
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem('desk-wiring-v3'));if(s&&s.v===3)return s}catch(e){}return null}
+function fill(Ly){const d=DEF_LAYOUT();Ly=Object.assign(d,Ly||{});Ly.portMap=Object.assign(DEF_LAYOUT().portMap,Ly.portMap||{});Ly.hubUp=Object.assign(DEF_LAYOUT().hubUp,Ly.hubUp||{});return Ly}
+async function boot(){
+ try{const snap=JSON.parse($('snap').textContent);DATA=snap.data;DTIME=snap.time}catch(e){}
+ LAYOUT=fill(loadLocal());
+ try{const r=await fetch('/api/state',{cache:'no-store'});const j=await r.json();if(j&&'ver'in j){LIVE=true;if(j.data){DATA=j.data;DTIME=j.time}
+  try{const lr=await fetch('/api/layout');const lj=await lr.json();if(lj&&lj.v===3)LAYOUT=fill(lj);else save()}catch(e){}}}catch(e){}
+ refresh();
+ if(LIVE){const es=new EventSource('/api/events');es.onmessage=ev=>{try{const j=JSON.parse(ev.data);if(j.data){DATA=j.data;DTIME=j.time;refresh()}}catch(e){}};
+  es.onerror=()=>{$('status').classList.remove('live');$('status').querySelector('span').textContent='Lost the local app · retrying…'};es.onopen=()=>status()}}
+boot();}
+</script>
+</body></html>

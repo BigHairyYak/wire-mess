@@ -1,0 +1,17 @@
+{
+  "id": "nvidia-gtx-1660",
+  "kind": "gpu",
+  "nodeId": "gpu",
+  "name": "GTX 1660 / SUPER / Ti",
+  "sub": "typical layout; a DVI port, if fitted, isn't drawn",
+  "unverified": true,
+  "size": [186,150],
+  "cuts": [
+    [16,80,154,56]
+  ],
+  "match": {"gpuName":"GTX 1660"},
+  "ports": [
+    {"id":"gdp1","label":"DP 1","kind":"dp","x":60,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 1.4a","spec":{"video":"DisplayPort 1.4a HBR3","videoGbps":25.92}},
+    {"id":"ghdmi","label":"HDMI","kind":"hdmi","x":132,"y":106,"dir":"up","roles":["vout"],"sp":"HDMI 2.0b","spec":{"video":"HDMI 2.0b TMDS","videoGbps":14.4}}
+  ]
+}

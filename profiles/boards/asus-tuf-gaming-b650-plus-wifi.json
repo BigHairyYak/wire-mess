@@ -1,0 +1,34 @@
+{
+  "id": "asus-tuf-gaming-b650-plus-wifi",
+  "kind": "board",
+  "nodeId": "pc",
+  "name": "PC · ASUS TUF GAMING B650-PLUS WIFI",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [656,215],
+  "cuts": [
+    [18,52,620,150]
+  ],
+  "match": {"manufacturer":"ASUSTeK","product":"TUF GAMING B650-PLUS WIFI"},
+  "ports": [
+    {"id":"tb650-1","label":"Flash","kind":"btn","x":52,"y":76,"dir":"up","sp":"BIOS flashback button"},
+    {"id":"tb650-2","label":"2.0","kind":"usbA2","x":118,"y":76,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"tb650-3","label":"2.0","kind":"usbA2","x":118,"y":120,"dir":"up","roles":["host"],"limit":500,"sp":"USB 2.0"},
+    {"id":"tb650-4","label":"HDMI","kind":"hdmi","x":184,"y":76,"dir":"up","roles":["vout"],"sp":"HDMI (CPU graphics)","spec":{"video":"HDMI 2.1 (TMDS)","videoGbps":14.4}},
+    {"id":"tb650-5","label":"DP","kind":"dp","x":184,"y":120,"dir":"up","roles":["vout"],"sp":"DisplayPort (CPU graphics)","spec":{"video":"DisplayPort 1.4","videoGbps":25.92}},
+    {"id":"tb650-6","label":"5G","kind":"usbA3","x":250,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"tb650-7","label":"5G","kind":"usbA3","x":250,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"tb650-8","label":"10G","kind":"usbA3r","x":316,"y":76,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"tb650-9","label":"10G","kind":"usbA3r","x":316,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"tb650-10","label":"LAN 2.5G","kind":"rj45","x":382,"y":76,"dir":"up","sp":"2.5 Gb Ethernet"},
+    {"id":"tb650-11","label":"5G","kind":"usbA3","x":382,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"tb650-12","label":"5G","kind":"usbA3","x":382,"y":164,"dir":"up","roles":["host"],"limit":900,"sp":"USB 5Gbps"},
+    {"id":"tb650-13","label":"C 10G","kind":"usbC","x":448,"y":76,"dir":"up","roles":["host"],"limit":1500,"sp":"USB-C 10Gbps","spec":{"dataGbps":10}},
+    {"id":"tb650-14","label":"10G","kind":"usbA3r","x":448,"y":120,"dir":"up","roles":["host"],"limit":900,"sp":"USB 10Gbps"},
+    {"id":"tb650-15","label":"Ant","kind":"sma","x":514,"y":76,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"tb650-16","label":"Ant","kind":"sma","x":514,"y":120,"dir":"up","sp":"Wi-Fi antenna"},
+    {"id":"tb650-17","label":"Line out","kind":"jackG","x":580,"y":76,"dir":"up","roles":["aout"],"sp":"Line out"},
+    {"id":"tb650-18","label":"Mic","kind":"jackP","x":580,"y":120,"dir":"up","roles":["ain"],"sp":"Mic in"},
+    {"id":"tb650-19","label":"Line in","kind":"jackK","x":580,"y":164,"dir":"up","roles":["ain"],"sp":"Line in"}
+  ]
+}

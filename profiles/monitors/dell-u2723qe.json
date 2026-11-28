@@ -1,0 +1,34 @@
+{
+  "id": "dell-u2723qe",
+  "kind": "monitor",
+  "nodeId": "u2723qe",
+  "name": "Dell U2723QE",
+  "sub": "port list from the spec sheet; layout approximate, not checked against the manual",
+  "unverified": true,
+  "size": [862,172],
+  "cuts": [
+    [18,78,826,82]
+  ],
+  "match": {"name":"U2723QE"},
+  "native": {"w":3840,"h":2160,"hz":60,"bpp":30,"dsc":false},
+  "hub": {"name":"Dell U2723QE","ups":["u2723qe-5","u2723qe-6"],"downs":["u2723qe-9","u2723qe-10","u2723qe-11","u2723qe-12","u2723qe-13"],"usb2":false,"defaultUp":"u2723qe-5","selection":"USB selection"},
+  "dirGroups": [
+    {"ports":["u2723qe-5","u2723qe-6"],"up":true},
+    {"ports":["u2723qe-9","u2723qe-10","u2723qe-11","u2723qe-12","u2723qe-13"],"up":false}
+  ],
+  "ports": [
+    {"id":"u2723qe-1","label":"Power","kind":"ac","x":46,"y":128,"dir":"down","sp":"AC power"},
+    {"id":"u2723qe-2","label":"HDMI","kind":"hdmi","x":108,"y":128,"dir":"down","roles":["vin"],"sp":"HDMI 2.0","spec":{"video":"HDMI 2.0","videoGbps":14.4}},
+    {"id":"u2723qe-3","label":"DP","kind":"dp","x":170,"y":128,"dir":"down","roles":["vin"],"sp":"DisplayPort 1.4","spec":{"video":"DisplayPort 1.4 HBR3","videoGbps":25.92}},
+    {"id":"u2723qe-4","label":"DP out","kind":"dp","x":232,"y":128,"dir":"down","roles":["vout"],"sp":"DisplayPort out (MST daisy chain)","spec":{"video":"DisplayPort 1.4 MST out","videoGbps":25.92}},
+    {"id":"u2723qe-5","label":"USB-C 90W","kind":"usbC","x":294,"y":128,"dir":"down","roles":["up","vin"],"sp":"USB-C in: DisplayPort Alt Mode video, USB upstream, up to 90 W charging out","spec":{"dataGbps":0.48,"video":"DisplayPort 1.4 Alt Mode","videoGbps":25.92,"powerOutW":90}},
+    {"id":"u2723qe-6","label":"USB-C up","kind":"usbC","x":356,"y":128,"dir":"down","roles":["up"],"sp":"USB-C upstream (data only)","spec":{"dataGbps":5}},
+    {"id":"u2723qe-7","label":"LAN","kind":"rj45","x":418,"y":128,"dir":"down","sp":"Ethernet (through the monitor's USB-C/USB connection)"},
+    {"id":"u2723qe-8","label":"Audio","kind":"jackK","x":480,"y":128,"dir":"down","roles":["aout"],"sp":"3.5 mm audio out"},
+    {"id":"u2723qe-9","label":"USB","kind":"usbA3","x":542,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"u2723qe-10","label":"USB","kind":"usbA3","x":604,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"u2723qe-11","label":"USB","kind":"usbA3","x":666,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"u2723qe-12","label":"USB","kind":"usbA3","x":728,"y":128,"dir":"down","roles":["host"],"limit":900,"sp":"USB 3 downstream"},
+    {"id":"u2723qe-13","label":"USB-C","kind":"usbC","x":790,"y":128,"dir":"down","roles":["host"],"limit":3000,"sp":"USB-C downstream (15 W)","spec":{"dataGbps":5,"powerOutW":15}}
+  ]
+}

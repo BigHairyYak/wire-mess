@@ -1,0 +1,26 @@
+{
+  "id": "usb-kvm-switch-2-computer",
+  "kind": "device",
+  "nodeId": "usbkvm2",
+  "name": "USB switch (2 computers, 4 ports)",
+  "sub": "generic USB KVM switch",
+  "unverified": true,
+  "size": [460,150],
+  "cuts": [
+    [14,66,432,70]
+  ],
+  "hub": {"name":"USB switch","ups":["usbkvm2-2","usbkvm2-3"],"downs":["usbkvm2-4","usbkvm2-5","usbkvm2-6","usbkvm2-7"],"usb2":false,"selection":"selector button","usbMap":{"1":"usbkvm2-4","2":"usbkvm2-5","3":"usbkvm2-6","4":"usbkvm2-7"}},
+  "dirGroups": [
+    {"ports":["usbkvm2-2","usbkvm2-3"],"up":true},
+    {"ports":["usbkvm2-4","usbkvm2-5","usbkvm2-6","usbkvm2-7"],"up":false}
+  ],
+  "ports": [
+    {"id":"usbkvm2-1","label":"5V in","kind":"ac","x":44,"y":104,"dir":"up","sp":"Power adapter"},
+    {"id":"usbkvm2-2","label":"PC 1","kind":"usbB3","x":110,"y":104,"dir":"up","roles":["up"],"sp":"USB upstream to computer 1"},
+    {"id":"usbkvm2-3","label":"PC 2","kind":"usbB3","x":166,"y":104,"dir":"up","roles":["up"],"sp":"USB upstream to computer 2"},
+    {"id":"usbkvm2-4","label":"1","kind":"usbA3","x":230,"y":104,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3 downstream, follows the selected computer"},
+    {"id":"usbkvm2-5","label":"2","kind":"usbA3","x":284,"y":104,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3 downstream, follows the selected computer"},
+    {"id":"usbkvm2-6","label":"3","kind":"usbA3","x":338,"y":104,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3 downstream, follows the selected computer"},
+    {"id":"usbkvm2-7","label":"4","kind":"usbA3","x":392,"y":104,"dir":"up","roles":["host"],"limit":900,"sp":"USB 3 downstream, follows the selected computer"}
+  ]
+}

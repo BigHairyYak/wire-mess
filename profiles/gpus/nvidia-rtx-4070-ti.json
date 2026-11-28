@@ -1,0 +1,19 @@
+{
+  "id": "nvidia-rtx-4070-ti",
+  "kind": "gpu",
+  "nodeId": "gpu",
+  "name": "RTX 4070 Ti / Ti SUPER",
+  "sub": "typical layout; brackets differ by maker",
+  "unverified": true,
+  "size": [330,150],
+  "cuts": [
+    [16,80,298,56]
+  ],
+  "match": {"gpuName":"RTX 4070 Ti"},
+  "ports": [
+    {"id":"gdp1","label":"DP 1","kind":"dp","x":60,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 1.4a","spec":{"video":"DisplayPort 1.4a HBR3","videoGbps":25.92}},
+    {"id":"gdp2","label":"DP 2","kind":"dp","x":132,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 1.4a","spec":{"video":"DisplayPort 1.4a HBR3","videoGbps":25.92}},
+    {"id":"gdp3","label":"DP 3","kind":"dp","x":204,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 1.4a","spec":{"video":"DisplayPort 1.4a HBR3","videoGbps":25.92}},
+    {"id":"ghdmi","label":"HDMI","kind":"hdmi","x":276,"y":106,"dir":"up","roles":["vout"],"sp":"HDMI 2.1","spec":{"video":"HDMI 2.1 FRL","videoGbps":42.67}}
+  ]
+}
