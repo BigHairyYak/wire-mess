@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - development
+      - master
+  push:
+    branches:
+      - development
+      - 'feature/**'
+
+jobs:
+  build:
+    name: Build
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build (Release)
+        run: dotnet build app -c Release --nologo
+        shell: pwsh
+
+  lint:
+    name: Lint
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # Style and analyzer passes only. The whitespace formatter is not enforced
+      # (the codebase uses intentional compact formatting) - see docs/ci-cd.md.
+      - name: Check code style
+        run: dotnet format style app --verify-no-changes --severity error
+        shell: pwsh
+
+      - name: Check analyzers
+        run: dotnet format analyzers app --verify-no-changes --severity error
+        shell: pwsh
+
+  tests:
+    name: Tests
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run tests (if any test projects exist)
+        run: |
+          $tests = Get-ChildItem -Recurse -Path app -Filter *.csproj |
+              Where-Object { $_.Name -match '(Test|Tests)\.csproj$' }
+          if (-not $tests) {
+              Write-Output '::notice::No test projects found - skipping (see docs/testing.md)'
+              exit 0
+          }
+          foreach ($project in $tests) {
+              Write-Output "Running tests in $($project.FullName)"
+              dotnet test $project.FullName -c Release --nologo
+              if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+        shell: pwsh
+
+  security:
+    name: Security
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Scan dependencies for known vulnerabilities
+        run: |
+          $report = dotnet list app package --vulnerable --include-transitive | Out-String
+          Write-Output $report
+          if ($report -match 'were found to be vulnerable|Detected \d+ vulnerable') {
+              Write-Output '::error::Vulnerable NuGet packages found - update the affected packages'
+              exit 1
+          }
+        shell: pwsh

@@ -1,0 +1,99 @@
+name: Auto Version
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-version
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    name: Bump and tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code (full history with tags)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute next version from commits
+        id: bump
+        run: |
+          set -euo pipefail
+          existing="$(git tag --points-at HEAD --list 'v[0-9]*')"
+          if [ -n "$existing" ]; then
+            echo "HEAD is already tagged ($existing) - skipping auto-increment"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          last="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
+          if [ -n "$last" ]; then
+            range="$last..HEAD"
+          else
+            last="v0.0.0"
+            range="HEAD"
+          fi
+
+          messages="$(git log "$range" --pretty=format:'%s%n%b%n')"
+          if [ -z "$messages" ]; then
+            echo "No commits since $last - nothing to release"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          bump="patch"
+          if printf '%s\n' "$messages" | grep -qE '^BREAKING( CHANGE)?:?|^[a-z]+!(\(.*\))?:'; then
+            bump="major"
+          elif printf '%s\n' "$messages" | grep -qE '^feat(\(.*\))?:'; then
+            bump="minor"
+          fi
+
+          IFS='.' read -r major minor patch <<< "${last#v}"
+          case "$bump" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            *)     patch=$((patch + 1)) ;;
+          esac
+          new="v$major.$minor.$patch"
+
+          if git rev-parse -q --verify "refs/tags/$new" >/dev/null; then
+            echo "::error::Tag $new already exists. Delete it (git push origin :$new) or push a manual tag for HEAD."
+            exit 1
+          fi
+
+          echo "Last tag: $last | Bump: $bump | New version: $new"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "version=$new" >> "$GITHUB_OUTPUT"
+        shell: bash
+
+      - name: Create and push tag
+        if: steps.bump.outputs.skip == 'false'
+        env:
+          NEW_TAG: ${{ steps.bump.outputs.version }}
+          PUSH_TOKEN: ${{ secrets.AUTO_VERSION_TOKEN }}
+          FALLBACK_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # A push made with the default GITHUB_TOKEN does not trigger other
+          # workflows, so release.yml would never see this tag. Set the
+          # AUTO_VERSION_TOKEN repo secret (a PAT with contents:write) so the
+          # tag push chains into Build Release. See docs/ci-cd.md.
+          if [ -n "$PUSH_TOKEN" ]; then
+            token="$PUSH_TOKEN"
+          else
+            token="$FALLBACK_TOKEN"
+            echo "::warning::AUTO_VERSION_TOKEN is not set; the tag will be pushed with GITHUB_TOKEN, which does NOT trigger the release workflow. Push the tag manually or configure the secret."
+          fi
+          git tag -a "$NEW_TAG" -m "Auto-release $NEW_TAG"
+          git push "https://x-access-token:${token}@github.com/${GITHUB_REPOSITORY}" "refs/tags/${NEW_TAG}"
+        shell: bash

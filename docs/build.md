@@ -13,6 +13,7 @@ You need Windows 10 or 11 (x64) and the .NET 10 SDK (`dotnet --list-sdks` should
 | Publish the single exe | `.\build.ps1` (output: `dist\Wire Mess.exe`) |
 | Publish, then start it | `.\build.ps1 -Run` |
 | Publish as a release build | `.\build.ps1 -Version v0.1.0` (stamps the version the updater compares against; the workflow does this from the release tag) |
+| Publish a prerelease build | `.\build.ps1 -Version v0.2.0 -Prerelease beta.1` (stamps `0.2.0-beta.1`; local testing only — the updater tracks stable releases only) |
 | Redraw the icon | `python tools/make_icon.py assets/wire-mess.ico` |
 | Build the legacy web version | `legacy\web\build.ps1` |
 
