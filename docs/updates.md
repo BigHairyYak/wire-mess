@@ -4,7 +4,11 @@ Wire Mess updates itself from this repository's GitHub Releases. The app is a si
 
 ## Where the version comes from
 
-The assembly version is injected at build time. `build.ps1 -Version <tag>` passes `-p:InformationalVersion=<tag>`, and the release workflow takes the version from the `vMAJOR.MINOR.PATCH` tag that triggered it and passes it in. A dev build (`dotnet build`, plain `.\build.ps1`) keeps the default `0.0.0`.
+The assembly version is injected at build time. `build.ps1 -Version <tag>` passes `-p:InformationalVersion=<tag>`, and the release workflow takes the version from the `vMAJOR.MINOR.PATCH` tag that triggered it and passes it in. A dev build (`dotnet build`, plain `.\build.ps1`) keeps the default `0.0.0`. `build.ps1 -Version v0.2.0 -Prerelease beta.1` stamps a pre-release (`0.2.0-beta.1`) for local testing; the updater only tracks stable releases, so prerelease builds still offer the latest stable update.
+
+## How release versions get chosen
+
+Tags can be made by hand, but merging a PR into `master` normally tags itself: `auto-version.yml` classifies the commits since the last tag — `BREAKING CHANGE:` or `type!:` bumps MAJOR, `feat:` bumps MINOR, everything else (including `fix:`) bumps PATCH — and pushes the resulting `vX.Y.Z` tag, which triggers the release. To force an exact version, push your own tag before the auto-increment runs. Full logic and the required `AUTO_VERSION_TOKEN` secret: [ci-cd.md](ci-cd.md).
 
 `Updater.Version` reads the assembly's `InformationalVersion` (anything after a `+` is stripped).
 
