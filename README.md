@@ -15,6 +15,8 @@ Planned work is in [TODO.md](TODO.md): daisy-chain planning, and power, bandwidt
 
 Run `dist\Wire Mess.exe` (right-click → **Pin to taskbar**). The layout is saved in `%APPDATA%\Wire Mess\layout.json`.
 
+Each device pill carries a small type icon; if the automatic guess is wrong, change it in the inspector ([docs/icons.md](docs/icons.md)). Release builds check GitHub for a newer version now and then and offer an **Update** button in the top bar; the Hardware tab controls this ([docs/updates.md](docs/updates.md)).
+
 ### Sharing
 
 `Wire Mess.exe` runs on any 64-bit Windows 10 or 11 PC with nothing installed. Copy it over and run it. Each person's layout lives in their own `%APPDATA%`, so nothing about your desk travels with the exe. On their machine, hardware with a profile is drawn from it, and anything else gets the generic view built from what Windows reports. The exe isn't code-signed, so the first run shows Windows SmartScreen ("Windows protected your PC": **More info → Run anyway**), and some antivirus tools may be wary of an unsigned, newly built exe.
@@ -33,6 +35,6 @@ Needs the .NET 10 SDK. See [docs/build.md](docs/build.md) for flags (`--dump`, `
 
 `legacy/web/` holds the previous Python + HTML version (Edge app window), kept for reference.
 
-## Licence
+## License
 
 MIT: see [LICENSE](LICENSE). You're free to use, change and share Wire Mess, including in your own projects, as long as the copyright notice comes along.

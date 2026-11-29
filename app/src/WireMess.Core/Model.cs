@@ -23,7 +23,7 @@ public sealed class Scene
                 s.Dyn[id] = new Port
                 {
                     Id = id, Dev = x, X = p.X, Y = down ? y : y + 30, Dir = down ? Desk.U : Desk.D, Kind = x.Plug,
-                    F = x.Plug == "plugJ" ? "J" : "A", R = ["dev"], PillBox = new Box(p.X - 10, y, 108, 30),
+                    F = x.Plug == "plugJ" ? "J" : "A", R = ["dev"], PillBox = new Box(p.X - 10, y, 144, 30),
                 };
             }
         }
@@ -96,6 +96,7 @@ public sealed class Model
         l.portMap ??= [];
         l.hubUp ??= [];
         l.hidden ??= [];
+        l.icons ??= [];
         if (l.hw == null)
         {
             l.hw = new HwSelection

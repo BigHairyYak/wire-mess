@@ -16,6 +16,8 @@ static class Program
     public static bool ShotLocate;
     /// <summary>--generic: hide the built-in board, GPU and monitor profiles (user profiles still load); start from a blank layout and never save.</summary>
     public static bool GenericDemo;
+    /// <summary>--noupdate: don't check GitHub for a newer release this run.</summary>
+    public static bool NoUpdate;
 
     /// <summary>
     /// Wire Mess.exe                  start the app
@@ -24,12 +26,15 @@ static class Program
     /// Wire Mess.exe --shot FILE [WxH] [TAB]   start (optionally at a window size and tab), save a PNG of the window after the first reading, and exit
     /// Wire Mess.exe --export-profile SLOT FILE   export the board, gpu or a monitor (node id) as a profile to FILE (+ FILE.txt notes)
     /// --generic can be added to any of these: no board/GPU/monitor profiles, blank layout, nothing saved.
+    /// --noupdate can be added to starting the app: skip the GitHub release check (see docs/updates.md).
     /// </summary>
     [STAThread]
     public static int Main(string[] args)
     {
         GenericDemo = args.Contains("--generic");
-        args = [.. args.Where(a => a != "--generic")];
+        NoUpdate = args.Contains("--noupdate");
+        args = [.. args.Where(a => a != "--generic" && a != "--noupdate")];
+        Updater.CleanOld();
         Desk.Catalog = Catalog.Load(LayoutStore.ProfilesDir);
         if (GenericDemo)
             foreach (var id in Desk.Catalog.Profiles.Values.Where(p => p.Kind is "board" or "gpu" or "monitor" && p.Source.StartsWith("profiles/")).Select(p => p.Id).ToList())

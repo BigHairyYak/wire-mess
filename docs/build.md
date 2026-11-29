@@ -12,6 +12,7 @@ You need Windows 10 or 11 (x64) and the .NET 10 SDK (`dotnet --list-sdks` should
 | Run from source | `dotnet run --project app/src/WireMess` |
 | Publish the single exe | `.\build.ps1` (output: `dist\Wire Mess.exe`) |
 | Publish, then start it | `.\build.ps1 -Run` |
+| Publish as a release build | `.\build.ps1 -Version v0.1.0` (stamps the version the updater compares against; the workflow does this from the release tag) |
 | Redraw the icon | `python tools/make_icon.py assets/wire-mess.ico` |
 | Build the legacy web version | `legacy\web\build.ps1` |
 
@@ -34,6 +35,8 @@ Trimming is off. Avalonia, System.Management and the reflection-based JSON used 
 
 Add `--generic` to any of these (or to a normal start) to see what a machine without profiles gets: the built-in board, GPU and monitor profiles are hidden, the layout starts blank, and nothing is saved.
 
+Add `--noupdate` to a normal start to skip the GitHub release check (only a packaged, versioned build ever checks anyway — see [updates.md](updates.md)).
+
 Set the environment variable `WIREMESS_DATA` to a folder to use it instead of `%APPDATA%\Wire Mess` (layout and user profiles). Combined with `--generic`, that tests a fresh install end to end: export profiles into the test folder, then run again and check they're picked up.
 
 ## Files the app writes
@@ -42,6 +45,8 @@ Set the environment variable `WIREMESS_DATA` to a folder to use it instead of `%
 | --- | --- |
 | `%APPDATA%\Wire Mess\layout.json` | The user's cable layout and profile selection ([layout-file.md](layout-file.md)). |
 | `%APPDATA%\Wire Mess\profiles\` | The user's own profiles, loaded on top of the built-in ones |
+| `%APPDATA%\Wire Mess\update.json` | Update bookkeeping: last check, dismissed release, auto-check off ([updates.md](updates.md)). |
+| `%APPDATA%\Wire Mess\update\` | The downloaded new `Wire Mess.exe`, waiting to be swapped in |
 
 ## Packages
 

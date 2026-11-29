@@ -37,6 +37,8 @@ public sealed class MainWindow : Window
     readonly StackPanel hardware = new() { Margin = new Thickness(4, 12, 4, 24) };
     bool buildingHardware;
     readonly Button undo = new() { Content = "Undo", IsEnabled = false }, addPeripheral = new() { Content = "Add a peripheral" }, addDevice = new() { Content = "Add a device" };
+    readonly Button updateBtn = new() { Content = "Update", IsVisible = false };
+    Updater.Info? updateInfo;
     readonly ToggleButton fit = new() { Content = "Fit", IsChecked = true };
     readonly ScrollViewer mapScroll = new() { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = Pal.Panel };
     readonly TabControl tabs = new() { Margin = new Thickness(12, 4, 12, 0) };
@@ -63,6 +65,7 @@ public sealed class MainWindow : Window
         undo.Click += (_, _) => Undo();
         addPeripheral.Click += async (_, _) => await AddPeripheral();
         addDevice.Click += async (_, _) => await AddDevice();
+        updateBtn.Click += async (_, _) => { if (updateInfo is { } i) await ShowUpdateDialog(i); };
 
         if (OperatingSystem.IsWindows())
         {
@@ -88,6 +91,7 @@ public sealed class MainWindow : Window
             source.Start();
         }
         Refresh();
+        if (Updater.CanAuto() && Updater.DueForAuto(TimeSpan.FromHours(12))) _ = CheckUpdates(auto: true);
     }
 
     protected override void OnClosed(EventArgs e) { source?.Dispose(); base.OnClosed(e); }
@@ -121,7 +125,7 @@ public sealed class MainWindow : Window
         var right = new StackPanel
         {
             Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center,
-            Children = { addDevice, addPeripheral, undo },
+            Children = { updateBtn, addDevice, addPeripheral, undo },
         };
         var bar = new DockPanel { Margin = new Thickness(16, 10) };
         DockPanel.SetDock(pill, Dock.Left); DockPanel.SetDock(right, Dock.Right);
@@ -481,6 +485,7 @@ public sealed class MainWindow : Window
             Dl(("Speed", o.Speed), ("Declares", o.HubFor == null ? $"{o.Draw} mA{(o.Self ? " (self-powered)" : "")}" : null),
                 ("USB 2 load", o.Bw > 0 ? $"~{(o.Bw < 1 ? "<1" : Math.Round(o.Bw).ToString())} Mbps (estimate)" : null), ("Windows", where),
                 ("Behind it", o.Kids.Count > 0 ? string.Join("\n", o.Kids.Select(k => k.Name)) : null));
+            if (o.HubFor == null || o.Vps.Count > 0 || o.Manual) { left.Children.Add(T("Pill icon", 14, Pal.Mute)); left.Children.Add(IconPicker(o)); }
             if (DeleteButton() is { } delD) left.Children.Add(delD);
             return;
         }
@@ -522,6 +527,26 @@ public sealed class MainWindow : Window
         }
         map.Sel = null;
         Inspect();
+    }
+
+    /// <summary>The inspector's pill-icon chooser: "automatic" follows the name, anything else is stored per device.</summary>
+    Control IconPicker(Dev o)
+    {
+        var items = new List<string> { "Automatic (from the name)" };
+        items.AddRange(Icons.Known.Select(k => k.Label));
+        var combo = new ComboBox { ItemsSource = items, MinWidth = 240, Margin = new Thickness(0, 2, 0, 4) };
+        int want = o.Icon == null ? 0 : Array.FindIndex(Icons.Known, k => k.Id == o.Icon) + 1;
+        combo.SelectedIndex = want > 0 ? want : 0;
+        string? key = o.HubFor ?? o.Vps.FirstOrDefault();
+        int was = combo.SelectedIndex;
+        combo.SelectionChanged += (_, _) =>
+        {
+            if (combo.SelectedIndex == was) return;
+            string? id = combo.SelectedIndex <= 0 ? null : Icons.Known[combo.SelectedIndex - 1].Id;
+            if (o.Manual) Commit(ly => { var m = ly.devs.FirstOrDefault(x => x.id == o.Id); if (m != null) m.icon = id; }, $"Icon for {o.Name}: {(id == null ? "automatic" + $" ({Icons.Label(o.Type)})" : Icons.Label(id))}");
+            else if (key != null) Commit(ly => { if (id == null) ly.icons.Remove(key); else ly.icons[key] = id; }, $"Icon for {o.Name}: {(id == null ? "automatic" + $" ({Icons.Label(o.Type)})" : Icons.Label(id))}");
+        };
+        return combo;
     }
 
     static Grid Rows((string k, string v, IBrush fg)[] rows)
@@ -700,6 +725,14 @@ public sealed class MainWindow : Window
             exportRow.Children.Add(eb);
         }
         hardware.Children.Add(exportRow);
+
+        hardware.Children.Add(Section("Updates"));
+        hardware.Children.Add(T("This build is " + Updater.Version + (Updater.Packaged ? "" : " — a dev or demo run, which never updates itself."), 15, Pal.Mute));
+        var autoUp = new CheckBox { Content = "Check for a new release when the app starts", IsChecked = !Updater.Load().Disabled, IsEnabled = Updater.Packaged, Margin = new Thickness(0, 8, 0, 0) };
+        autoUp.IsCheckedChanged += (_, _) => { if (buildingHardware) return; Updater.SetAuto(autoUp.IsChecked == true); };
+        var checkBtn = new Button { Content = "Check now" };
+        checkBtn.Click += async (_, _) => await CheckUpdates(auto: false);
+        hardware.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { autoUp, checkBtn } });
 
         hardware.Children.Add(Section("What Windows reports"));
         var rep = new List<(string k, string v, IBrush fg)>();
@@ -1162,14 +1195,18 @@ public sealed class MainWindow : Window
         var kind = new ComboBox { ItemsSource = new[] { "USB 2 plug", "USB 3 plug", "3.5 mm plug" }, SelectedIndex = 0, MinWidth = 200 };
         var mA = new NumericUpDown { Minimum = 0, Maximum = 5000, Increment = 10, FormatString = "0" };
         var bw = new NumericUpDown { Minimum = 0, Maximum = 480, Increment = 10, FormatString = "0" };
+        var iconItems = new List<string> { "Automatic (from the name)" };
+        iconItems.AddRange(Icons.Known.Select(k => k.Label));
+        var iconBox = new ComboBox { ItemsSource = iconItems, SelectedIndex = 0, MinWidth = 200 };
         var (i, _, _) = await Dialogs.Show(this, "Add a peripheral",
             [T("A single-plug thing Windows can't see: headphones, a charger-only cable, a mouse on the laptop. It goes to the “not placed” tray; drag it onto its socket. For hardware with its own ports (a Raspberry Pi, a hub, a monitor), use Add a device.", 14, Pal.Mute),
-             T("Name", 14, Pal.Mute), name, T("Plug", 14, Pal.Mute), kind, T("Declared power (mA, optional)", 14, Pal.Mute), mA, T("USB 2 bandwidth (Mbps, optional)", 14, Pal.Mute), bw],
+             T("Name", 14, Pal.Mute), name, T("Plug", 14, Pal.Mute), kind, T("Declared power (mA, optional)", 14, Pal.Mute), mA, T("USB 2 bandwidth (Mbps, optional)", 14, Pal.Mute), bw, T("Pill icon", 14, Pal.Mute), iconBox],
             [new("Cancel"), new("Add", true)]);
         if (i != 1) return;
         var n = string.IsNullOrWhiteSpace(name.Text) ? "New device" : name.Text.Trim();
         var k = kind.SelectedIndex switch { 1 => "plug3", 2 => "plugJ", _ => "plug2" };
-        Commit(ly => ly.devs.Add(new ManualDev { id = "u" + DateTime.Now.Ticks.ToString("x"), name = n, kind = k, mA = (double)(mA.Value ?? 0), bw = (double)(bw.Value ?? 0), ok = true }), $"Added {n}: drag it onto its socket");
+        string? icon = iconBox.SelectedIndex <= 0 ? null : Icons.Known[iconBox.SelectedIndex - 1].Id;
+        Commit(ly => ly.devs.Add(new ManualDev { id = "u" + DateTime.Now.Ticks.ToString("x"), name = n, kind = k, mA = (double)(mA.Value ?? 0), bw = (double)(bw.Value ?? 0), ok = true, icon = icon }), $"Added {n}: drag it onto its socket");
     }
 
     void Commit(Action<Layout> change, string message)
@@ -1216,5 +1253,80 @@ public sealed class MainWindow : Window
         toasts.Children.Insert(0, box);
         while (toasts.Children.Count > 4) toasts.Children.RemoveAt(toasts.Children.Count - 1);
         DispatcherTimer.RunOnce(() => toasts.Children.Remove(box), TimeSpan.FromSeconds(6));
+    }
+
+    // ---------------- updates ----------------
+
+    async Task CheckUpdates(bool auto)
+    {
+        try
+        {
+            var info = await Updater.Check();
+            if (info == null) { if (!auto) Toast("Couldn't reach GitHub."); return; }
+            if (!Updater.IsNewer(info)) { if (!auto) Toast($"You're on the newest release: {info.Tag}"); return; }
+            updateInfo = info;
+            updateBtn.Content = "Update " + info.Tag;
+            if (auto)
+            {
+                if (Updater.Dismissed(info.Tag)) return;
+                updateBtn.IsVisible = true;
+                Toast("Wire Mess " + info.Tag + " is out — click " + updateBtn.Content + " when ready.");
+            }
+            else await ShowUpdateDialog(info);
+        }
+        catch (Exception e) { if (!auto) Toast("Update check failed: " + e.Message); }
+    }
+
+    /// <summary>Its own window, not Dialogs.Show: that one closes on the first button, but this one needs to keep going through the download.</summary>
+    async Task ShowUpdateDialog(Updater.Info info)
+    {
+        var notes = new TextBox { Text = info.Notes.Length > 0 ? info.Notes : "No release notes.", IsReadOnly = true, TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, MaxHeight = 220 };
+        var bar = new ProgressBar { Minimum = 0, Maximum = 100, IsVisible = false, Margin = new Thickness(0, 10, 0, 0) };
+        var status = T("", 14, Pal.Mute);
+        var later = new Button { Content = "Later", MinHeight = 40, Padding = new Thickness(16, 8) };
+        var go = new Button { Content = "Download and update", MinHeight = 40, Padding = new Thickness(16, 8) };
+        go.Classes.Add("accent");
+        var w = new Window
+        {
+            Title = "Update available", Width = 620, SizeToContent = SizeToContent.Height, CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Pal.Bg, ShowInTaskbar = false,
+        };
+        var stack = new StackPanel { Margin = new Thickness(24, 20), Spacing = 6 };
+        stack.Children.Add(T($"Release {info.Tag}", 20, semi: true));
+        stack.Children.Add(T($"Wire Mess {Updater.Version} gets replaced by {info.Tag}{(info.Published is string p && DateTime.TryParse(p, out var dt) ? ", released " + dt.ToString("yyyy-MM-dd") : "")}.", 15, Pal.Mute));
+        stack.Children.Add(T("Release notes", 14, Pal.Mute, semi: true));
+        stack.Children.Add(notes);
+        stack.Children.Add(bar);
+        stack.Children.Add(status);
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 10, Margin = new Thickness(0, 14, 0, 0) };
+        later.Click += (_, _) => { Updater.Skip(info.Tag); w.Close(); };
+        go.Click += async (_, _) =>
+        {
+            later.IsEnabled = false;
+            go.IsEnabled = false;
+            bar.IsVisible = true;
+            bar.IsIndeterminate = true;
+            status.Text = "Downloading…";
+            try
+            {
+                var file = await Updater.Download(info, new Progress<double>(v => { bar.IsIndeterminate = false; bar.Value = v; status.Text = $"Downloading… {v:0}%"; }));
+                status.Text = "Swapping in the new version…";
+                w.Close();
+                Updater.InstallAndRestart(file);
+            }
+            catch (Exception e)
+            {
+                bar.IsVisible = false;
+                status.Text = "Couldn't update: " + e.Message;
+                go.IsEnabled = true;
+                later.IsEnabled = true;
+            }
+        };
+        row.Children.Add(later);
+        row.Children.Add(go);
+        stack.Children.Add(row);
+        w.Content = new ScrollViewer { Content = stack, MaxHeight = 760 };
+        updateBtn.IsVisible = true;
+        await w.ShowDialog(this);
     }
 }
