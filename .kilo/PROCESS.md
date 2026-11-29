@@ -18,15 +18,17 @@ I may create or update documentation files in `docs/` and `.kilo/` without askin
 
 ## Branch Strategy
 
-- **master** → Production branch. Only the repo owner can push directly. Every merge is an automated release.
+- **master** → Production branch. Only the repo owner can push directly. Releases happen by pushing a `v*` tag on master, not on merge.
 - **development** → Main development branch. All feature branches merge here first.
 - **feature branches** → Forked from development for new work
 
+**Rule: ANY new change must be made in a feature branch off `development` — no direct commits to `development` or `master`, including docs, guidelines, and config changes.**
+
 ## Versioning
 
-- Tags follow format `vYYYY.MM.DD.HHmmss` (date-based for frequent releases)
-- Release workflow auto-generates GitHub releases from `docs/RELEASE_TEMPLATE.md`
-- Manual version bumping can switch to semantic versioning if needed
+- Releases use numbered tags: `vMAJOR.MINOR.PATCH` (e.g. `v0.1.0`)
+- To release: merge to master, then `git tag v0.1.0 && git push origin v0.1.0` — the workflow builds and publishes from the tag
+- Release workflow generates GitHub releases from `docs/RELEASE_TEMPLATE.md`
 
 ## Build Process
 
