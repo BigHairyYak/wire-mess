@@ -68,7 +68,7 @@ public sealed record HubDef(string Name, string[] Ups, string[] Downs, bool Usb2
 /// <summary>Bracket drawn under a group of monitor ports: ▲ computer (upstream) or ▼ devices (downstream).</summary>
 public sealed record DirGroup(string Node, string[] Ports, bool Up);
 
-public sealed record KnownDev(string Name, bool Wireless = false, double? Bw = null);
+public sealed record KnownDev(string Name, bool Wireless = false, double? Bw = null, string? Icon = null);
 
 /// <summary>Which profile fills each slot. null = pick automatically (board, GPU, monitors; a generic profile is built when none matches) or none (case, laptop); "none" = leave empty; "generic" = always the generic profile.</summary>
 public sealed class HwSelection

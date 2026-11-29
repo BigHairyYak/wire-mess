@@ -369,17 +369,21 @@ public sealed class MapView : Control
             var b = q.PillBox;
             var o = q.Dev ?? q.Tray;
             bool isNew = o != null && NewIds.Contains(o.Id);
-            using var op = ctx.PushOpacity(q.Bt?.Connected == false ? .55 : 1);
+            bool fade = rel != null && !rel.Value.s.Contains(q.Id) && (Sel?.T != "d" || q.Id != Sel.Id) && (Sel?.T != "n" || !rel.Value.s.Any(sid => sid.StartsWith("dev:") && sid.Substring(4) == (o?.Id ?? "")));
+            using var op = ctx.PushOpacity(q.Bt?.Connected == false ? .55 : (fade ? .13 : 1));
             IPen pen = isNew ? new Pen(Pal.Ok, 2) : o?.Manual == true ? new Pen(Pal.PillEdge, 1, new DashStyle([4, 3], 0)) : new Pen(Pal.PillEdge, 1);
             R(ctx, b.X, b.Y, b.W, b.H, 7, Pal.Body2, pen);
+            Icons.Draw(ctx, q.Bt != null ? DeviceTypes.Bt : o?.Icon ?? o?.Type ?? DeviceTypes.Question, b.X + 20, b.Y + b.H / 2, 16, Pal.OnBody2);
             var t1 = q.Bt?.Name ?? o!.Name;
-            int max = b.W > 150 ? 26 : 15;
+            int marks = o == null ? 0 : (o.IsHub ? 1 : 0) + (o.Ss ? 1 : 0) + (o.Wl ? 1 : 0) + (o.Self ? 1 : 0);
+            int max = Math.Max(6, (int)((b.W - 34 - (marks > 0 ? marks * 18 + 8 : 12)) / 6.6));
             if (t1.Length > max) t1 = t1[..(max - 1)] + "…";
             var t2 = q.Bt != null ? (q.Bt.Connected == false ? "paired, not connected" : q.Bt.Connected == true ? "connected" : "paired")
                 : q.Tray != null ? (q.Tray.HubFor != null ? "drag to its PC socket" : "drag onto its socket")
                 : string.Join(" · ", new[] { o!.Speed, o.Draw + " mA" }.Where(s => s.Length > 0));
-            Text(ctx, t1, b.X + 10, b.Y + 13, 12.5, Pal.OnBody);
-            Text(ctx, t2, b.X + 10, b.Y + 26, 11, Pal.OnBody2);
+            Text(ctx, t1, b.X + 34, b.Y + 13, 12.5, Pal.OnBody);
+            Text(ctx, t2, b.X + 34, b.Y + 26, 11, Pal.OnBody2);
+            if (o != null) DrawDeviceIcon(ctx, b, o);
         }
         Text(ctx, W.Tray.Count > 0 ? "Not placed yet: drag each onto the socket it's in" : "Everything Windows sees is placed.", Desk.TrayX - 2, 838, 14, Pal.Mute);
 
@@ -617,5 +621,53 @@ public sealed class MapView : Control
         Sel = Sel == next ? null : next;
         SelectionChanged?.Invoke(Sel);
         InvalidateVisual();
+    }
+
+    static readonly IPen IconPen = new Pen(Pal.PillEdge, 2.5);
+
+    /// <summary>The little badges on the right of a device pill (hub / SuperSpeed / wireless / this machine), one row, right-aligned.</summary>
+    void DrawDeviceIcon(DrawingContext ctx, Box b, Dev o)
+    {
+        double x = b.X + b.W - 15, cy = b.Y + b.H / 2;
+        void Mark(Action<DrawingContext> draw)
+        {
+            using var _t = ctx.PushTransform(Matrix.CreateScale(.6, .6) * Matrix.CreateTranslation(x, cy));
+            draw(ctx);
+            x -= 18;
+        }
+        if (o.IsHub) Mark(DrawHubIcon);
+        if (o.Ss) Mark(DrawSsIcon);
+        if (o.Wl) Mark(DrawWlIcon);
+        if (o.Self) Mark(DrawSelfIcon);
+    }
+
+    static void DrawHubIcon(DrawingContext ctx)
+    {
+        var m = Pal.Metal;
+        ctx.DrawGeometry(m, IconPen, Path("M-10 -10 H10 V10 H-10 Z"));
+        ctx.DrawGeometry(Pal.Dark, null, Path("M-6 -6 H6 V6 H-6 Z"));
+        ctx.DrawGeometry(m, IconPen, Path("M-8 0 H8"));
+        ctx.DrawGeometry(m, IconPen, Path("M0 -8 V8"));
+    }
+
+    static void DrawSsIcon(DrawingContext ctx)
+    {
+        ctx.DrawGeometry(Pal.Usb3, IconPen, Path("M-7 -7 H7 V1 H3 V7 H-3 V1 H-7 Z"));
+    }
+
+    static void DrawWlIcon(DrawingContext ctx)
+    {
+        var p1 = Path("M0 -9 C6 -9 10 -5 10 0 C10 5 6 9 0 9");
+        var p2 = Path("M0 -6 C5 -6 8 -3 8 0 C8 3 5 6 0 6");
+        var p3 = Path("M0 -3 C4 -3 6 -1 6 0 C6 1 4 3 0 3");
+        ctx.DrawGeometry(Pal.PillEdge, IconPen, p1);
+        ctx.DrawGeometry(Pal.PillEdge, IconPen, p2);
+        ctx.DrawGeometry(Pal.PillEdge, IconPen, p3);
+    }
+
+    static void DrawSelfIcon(DrawingContext ctx)
+    {
+        var p = Path("M-6 -6 H6 V6 H-6 Z M-3 -3 H3 V3 H-3 Z");
+        ctx.DrawGeometry(Pal.PillEdge, IconPen, p);
     }
 }

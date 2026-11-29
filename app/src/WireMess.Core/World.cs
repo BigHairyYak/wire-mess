@@ -22,6 +22,10 @@ public sealed class Dev
     public int Idx = -1;
     /// <summary>Manual devices: plug2, plug3 or plugJ.</summary>
     public string Plug = "plug2";
+    /// <summary>Pill icon id worked out from the device (see DeviceTypes).</summary>
+    public string Type = DeviceTypes.Question;
+    /// <summary>Pill icon id the user chose; overrides Type.</summary>
+    public string? Icon;
     /// <summary>Tray item standing for a monitor hub whose PC socket is unknown.</summary>
     public string? HubFor;
     public List<string> Keys = [];
@@ -98,7 +102,9 @@ public sealed class World
                 Wl = (k?.Wireless ?? false) || Rx(name, "receiver|dongle|wireless"), Live = true, Mon = mon,
                 Speed = e.Ssp ? "10 Gbps" : e.Ss ? "5 Gbps" : e.Speed switch { 0 => "1.5 Mbps", 1 => "12 Mbps", _ => "480 Mbps" },
                 Bw = k?.Bw ?? EstimateBw(e, name), Keys = [key], Vps = [e.Vp],
+                Type = k?.Icon ?? DeviceTypes.Classify(name, e.Cls, e.IsHub, (k?.Wireless ?? false) || Rx(name, "receiver|dongle|wireless")),
             };
+            d.Icon = lay.icons.GetValueOrDefault(e.Vp);
             if (e.IsHub)
             {
                 d.Kids = Flat(e).Where(x => !Desk.Ignore.Contains(x.Vp)).Select(x => Mk(x, key, mon)).ToList();
@@ -149,6 +155,7 @@ public sealed class World
             {
                 Id = md.id, Manual = true, Idx = i, Name = md.name, MA = (int)md.mA, Draw = (int)md.mA, Bw = md.bw, Plug = md.kind,
                 Ss = md.kind == "plug3", Speed = md.kind == "plugJ" ? "analog" : "",
+                Type = md.kind == "plugJ" ? DeviceTypes.Audio : DeviceTypes.Classify(md.name, [], false, false), Icon = md.icon,
             };
             if (md.sock != null && Desk.Ports.ContainsKey(md.sock) && !Hidden(md.sock)) { d.Sock = md.sock; d.Ok = md.ok; w.Devs.Add(d); }
             else w.Tray.Add(d);
@@ -159,7 +166,7 @@ public sealed class World
             var mp = h.Keys.Select(k => lay.portMap.GetValueOrDefault(k) ?? Desk.DefaultMap(k)).FirstOrDefault(x => x != null && Desk.Ports.ContainsKey(x.s));
             var up = Desk.HubUpOf(lay, m);
             if (mp != null) w.Links.Add(new Link { T = "hubup", Mon = m, A = mp.s, B = up.s, OkA = mp.ok, OkB = up.ok, Live = true });
-            else w.Tray.Add(new Dev { Id = "hub:" + m, HubFor = m, Name = Desk.Hubs[m].Name + " USB hub", Keys = [.. h.Keys], Live = true });
+            else w.Tray.Add(new Dev { Id = "hub:" + m, HubFor = m, Name = Desk.Hubs[m].Name + " USB hub", Keys = [.. h.Keys], Live = true, Type = DeviceTypes.Hub, Icon = lay.icons.GetValueOrDefault(m) });
         }
 
         for (int i = 0; i < lay.cables.Count; i++)

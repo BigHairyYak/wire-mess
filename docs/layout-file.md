@@ -19,7 +19,8 @@ The file is written after every change, via a temporary file and a move so a cra
   "hubIdent": {},
   "hubUp": { "dell": { "s": "dup2", "ok": true } },
   "cables": [ { "a": "gdp1", "b": "ddp", "okA": false, "okB": true, "src": "Windows sees the Dell U4919DW on DisplayPort" } ],
-  "devs": [ { "id": "u1a2b", "name": "Headphones", "kind": "plugJ", "mA": 0, "bw": 0, "sock": "mhp", "ok": true } ]
+  "devs": [ { "id": "u1a2b", "name": "Headphones", "kind": "plugJ", "mA": 0, "bw": 0, "sock": "mhp", "ok": true, "icon": "audio" } ],
+  "icons": { "046D:C548": "mouse" }
 }
 ```
 
@@ -34,7 +35,8 @@ The file is written after every change, via a temporary file and a move so a cra
 | `hubIdent` | object: VID:PID → monitor nodeId | Hubs the user has identified as a monitor's built-in hub, on top of the monitor profiles' `hub.ids` |
 | `hubUp` | object: monitor nodeId → `{ s, ok }` | Which ▲ port the monitor's hub cable uses (Windows can't tell two upstream ports apart). Missing = the profile's `hub.defaultUp`. |
 | `cables` | array of `{ a, b, okA, okB, src }` | Cables Windows can't see. `a` and `b` are port ids; `okA`/`okB` say whether each end is confirmed; `src` is where it came from, shown in the UI. Cables whose ports aren't on the current map (for example after switching to a laptop without that port) are kept but not drawn. |
-| `devs` | array of `{ id, name, kind, mA, bw, sock, ok }` | Devices added by hand. `kind` is `plug2`, `plug3` or `plugJ`; `sock` is `null` while the device waits in the "not placed" tray. |
+| `devs` | array of `{ id, name, kind, mA, bw, sock, ok, icon }` | Devices added by hand. `kind` is `plug2`, `plug3` or `plugJ`; `sock` is `null` while the device waits in the "not placed" tray. `icon` is the pill icon id ([icons.md](icons.md)), missing = worked out from the name. |
+| `icons` | object: VID:PID or monitor nodeId → icon id | Pill icons the user picked for live devices ([icons.md](icons.md)). Keyed by the `VID:PID` as Windows reports it (e.g. `046D:C548`), or by monitor node id for a monitor hub's tray item. Missing entries are worked out from the name. |
 | `hidden` | array of node ids | Panels the user has minimised on the map. |
 | `mac` | string | Legacy only: read once when migrating an old layout, then dropped. |
 

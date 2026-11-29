@@ -2,8 +2,8 @@ name: Build Release
 
 on:
   push:
-    branches:
-      - master
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
@@ -21,25 +21,30 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Build Wire Mess
-        run: .\build.ps1
-        shell: pwsh
-
-      - name: Get version from git tag
+      - name: Get version from tag
         id: version
         run: |
-          $version = if ($env:GITHUB_REF -match 'refs/tags/v(.+)') { $matches[1] } else { "v$((Get-Date -Format 'yyyy.MM.dd.HHmmss'))" }
-          echo "VERSION=$version" >> $env:GITHUB_OUTPUT
+          $version = $env:GITHUB_REF_NAME
+          if ($version -notmatch '^v\d+\.\d+\.\d+$') { throw "Release tag '$version' must be vMAJOR.MINOR.PATCH (e.g. v0.1.0)" }
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+        shell: pwsh
+
+      - name: Build Wire Mess
+        run: .\build.ps1 -Version ${{ steps.version.outputs.VERSION }}
         shell: pwsh
 
       - name: Read release notes template
         id: release_notes
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
         run: |
           $template = Get-Content 'docs/RELEASE_TEMPLATE.md' -Raw
           $date = Get-Date -Format 'yyyy-MM-dd'
-          $version = if ($env:GITHUB_REF -match 'refs/tags/v(.+)') { $matches[1] } else { "v$((Get-Date -Format 'yyyy.MM.dd.HHmmss'))" }
-          $notes = $template -replace '\{version\}', $version -replace '\{date\}', $date -replace '\{notes\}', 'Auto-generated release from master merge.'
-          echo "NOTES=$notes" >> $env:GITHUB_OUTPUT
+          $notes = $template -replace '\{version\}', $env:VERSION -replace '\{date\}', $date -replace '\{notes\}', 'Prepared from the release template.'
+          $delim = "NOTES_EOF_$([guid]::NewGuid().ToString('N'))"
+          "NOTES<<$delim" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          $notes | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "$delim" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
         shell: pwsh
 
       - name: Create Release

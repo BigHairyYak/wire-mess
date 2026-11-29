@@ -99,6 +99,8 @@ public sealed class ManualDev
     public double bw { get; set; }
     public string? sock { get; set; }
     public bool ok { get; set; }
+    /// <summary>Pill icon id chosen by the user (null = work it out from the name).</summary>
+    public string? icon { get; set; }
 }
 
 public sealed class Layout
@@ -118,6 +120,8 @@ public sealed class Layout
     public Dictionary<string, MapEntry> hubUp { get; set; } = [];
     public List<Cable> cables { get; set; } = [];
     public List<ManualDev> devs { get; set; } = [];
+    /// <summary>Pill icon id per live device: lowercase VID:PID, or a monitor id for a monitor hub's tray item. Null entries mean work it out.</summary>
+    public Dictionary<string, string> icons { get; set; } = [];
     /// <summary>Node ids the user has minimised on the map.</summary>
     public List<string> hidden { get; set; } = [];
 }
