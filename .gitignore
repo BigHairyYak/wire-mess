@@ -6,10 +6,7 @@ dist/
 .vs/
 
 # Legacy web version
-legacy/web/.venv/
-legacy/web/build/
-legacy/web/dist/
-__pycache__/
+legacy/*/*
 *.spec
 
 # Per-machine data (device serials, the user's cable layout)
@@ -19,3 +16,6 @@ snapshot.json
 
 # Replaced exes left by build.ps1 while the app was running
 *.old-*.exe
+
+# Kilo configuration
+.kilo/
