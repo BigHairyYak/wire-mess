@@ -4,7 +4,7 @@ namespace WireMess.Core;
 public sealed class Node
 {
     public required string Id { get; init; }
-    /// <summary>board, gpu, case, monitor or laptop.</summary>
+    /// <summary>board, gpu, case, monitor or computer ("laptop" is the old spelling of computer).</summary>
     public required string Kind { get; init; }
     public required string Name { get; init; }
     public string Sub { get; set; } = "";
@@ -70,12 +70,14 @@ public sealed record DirGroup(string Node, string[] Ports, bool Up);
 
 public sealed record KnownDev(string Name, bool Wireless = false, double? Bw = null, string? Icon = null);
 
-/// <summary>Which profile fills each slot. null = pick automatically (board, GPU, monitors; a generic profile is built when none matches) or none (case, laptop); "none" = leave empty; "generic" = always the generic profile.</summary>
+/// <summary>Which profile fills each slot. null = pick automatically (board, GPU, monitors; a generic profile is built when none matches) or none (case, computer); "none" = leave empty; "generic" = always the generic profile.</summary>
 public sealed class HwSelection
 {
     public string? board { get; set; }
     public string? gpu { get; set; }
     public string? @case { get; set; }
+    public string? computer { get; set; }
+    /// <summary>Old name of <see cref="computer"/> in files written before the rename. Read for compatibility; cleared on load so saves use the new spelling.</summary>
     public string? laptop { get; set; }
     /// <summary>Monitor profile ids, left to right. null = the monitors Windows sees, in the order it reports them.</summary>
     public List<string>? monitors { get; set; }
@@ -107,7 +109,7 @@ public static class Desk
     public static readonly Pt U = new(0, -1), D = new(0, 1), L = new(-1, 0), R = new(1, 0);
 
     public static Catalog Catalog { get; set; } = new();
-    public static Profile? Board, Gpu, Case, Laptop;
+    public static Profile? Board, Gpu, Case, Computer;
     public static List<Profile> Monitors = [];
     /// <summary>Extra devices placed on the map, with their node id (profile nodeId plus "-2" etc. for copies).</summary>
     public static List<(Profile P, string Node)> Devices = [];
@@ -139,9 +141,9 @@ public static class Desk
     public static string StripPc(string name) => name.StartsWith("PC · ") ? name[5..] : name == "PC" ? "motherboard" : name;
     public static string RootKey(string root, int port) => "R|" + root + "|" + port;
 
-    /// <summary>The computer a port's panel belongs to: its PC's name, or the laptop/device name. Null for monitors.</summary>
+    /// <summary>The computer a port's panel belongs to: its PC's name, or the computer/device name. Null for monitors.</summary>
     public static string? ComputerName(string? nodeId) =>
-        nodeId == null || !Nodes.TryGetValue(nodeId, out var n) ? null : n.Group ?? (n.Kind is "laptop" or "device" ? n.Name : null);
+        nodeId == null || !Nodes.TryGetValue(nodeId, out var n) ? null : n.Group ?? (n.Kind is "computer" or "laptop" or "device" ? n.Name : null);
 
     /// <summary>True when the panel belongs to the PC this app runs on (so Windows sees what it sees).</summary>
     public static bool OnThisPc(string? nodeId) => nodeId != null && Nodes.TryGetValue(nodeId, out var n) && n.GroupIndex == 0;
@@ -154,6 +156,9 @@ public static class Desk
     public static string FormOf(string kind) => Form.GetValueOrDefault(kind, "N");
 
     public static string? KindOf(string? nodeId) => nodeId != null && Nodes.TryGetValue(nodeId, out var n) ? n.Kind : null;
+
+    /// <summary>"laptop" is the old spelling of the "computer" kind; both names mean the same panel.</summary>
+    public static bool IsComputerKind(string? kind) => kind is "computer" or "laptop";
 
     /// <summary>Monitor node id owning a port.</summary>
     public static string? MonitorOf(string id)
@@ -200,14 +205,22 @@ public static class Desk
 
     static bool Has(string? hay, string? needle) => needle == null || (hay != null && hay.Contains(needle, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>Match against the primary string or any variant (family templates list sibling model names in `variants`).
+    /// No candidates at all means the field matches anything, as before.</summary>
+    static bool AnyHas(string? hay, string? primary, List<string>? variants)
+    {
+        List<string?> cands = [primary, .. variants ?? []];
+        return cands.All(c => c == null) || cands.Any(c => Has(hay, c));
+    }
+
     public static bool Matches(Profile p, HwState? data)
     {
         var m = p.Match;
         if (m == null || data == null) return false;
         return p.Kind switch
         {
-            "board" => data.Board != null && Has(data.Board.Manufacturer, m.Manufacturer) && Has(data.Board.Product, m.Product),
-            "gpu" => m.GpuName != null && data.Gpus.Any(g => Has(g, m.GpuName)),
+            "board" => data.Board != null && Has(data.Board.Manufacturer, m.Manufacturer) && AnyHas(data.Board.Product, m.Product, m.Variants),
+            "gpu" => data.Gpus.Any(g => (m.GpuName != null || m.Variants is { Count: > 0 }) && AnyHas(g, m.GpuName, m.Variants)),
             "monitor" => data.Mon.Any(x => MonitorMatches(p, x)),
             _ => false,
         };
@@ -219,17 +232,33 @@ public static class Desk
 
     /// <summary>Picks a profile for a slot: explicit id, "none", or auto (the most specific matching profile).</summary>
     public static Profile? Resolve(string? choice, string kind, HwState? data, bool auto) =>
-        choice == "none" ? null : choice != null ? Catalog.Get(choice) : auto ? Catalog.OfKind(kind).Where(p => Matches(p, data)).MaxBy(Specificity) : null;
+        choice == "none" ? null : choice != null ? Catalog.Get(choice) : auto ? Catalog.OfKind(kind).Where(p => Matches(p, data)).MaxBy(p => Specificity(p, data)) : null;
 
-    /// <summary>Longer match strings are more specific: "RTX 4070 Ti" beats "RTX 4070" for an RTX 4070 Ti.</summary>
-    static int Specificity(Profile p) => p.Match is { } m ? (m.GpuName?.Length ?? 0) + (m.Product?.Length ?? 0) + (m.Manufacturer?.Length ?? 0) : 0;
+    /// <summary>Longer matched strings are more specific: "RTX 4070 Ti" beats "RTX 4070" for an RTX 4070 Ti, and a
+    /// per-model profile beats a family template whose `variants` also matched.</summary>
+    static int Specificity(Profile p, HwState? data)
+    {
+        if (p.Match is not { } m) return 0;
+        int Longest(string? hay, string? primary, List<string>? variants)
+        {
+            IEnumerable<string?> src = [primary, .. variants ?? []];
+            var hit = src.Where(c => hay != null && c != null && hay.Contains(c, StringComparison.OrdinalIgnoreCase));
+            return hit.Any() ? hit.Max(c => c!.Length) : 0;
+        }
+        return p.Kind switch
+        {
+            "board" when data?.Board is { } b => Longest(b.Product, m.Product, m.Variants) + (m.Manufacturer?.Length ?? 0),
+            "gpu" when data != null => data.Gpus.Select(g => Longest(g, m.GpuName, m.Variants)).DefaultIfEmpty(0).Max(),
+            _ => (m.GpuName?.Length ?? 0) + (m.Product?.Length ?? 0) + (m.Manufacturer?.Length ?? 0),
+        };
+    }
 
     public static List<Profile> ResolveMonitors(HwSelection sel, HwState? data) =>
         sel.monitors != null
             ? sel.monitors.Select(Catalog.Get).OfType<Profile>().ToList()
             : data == null ? [] : Generic.RealMonitors(data).Select(x => Catalog.OfKind("monitor").FirstOrDefault(p => MonitorMatches(p, x)) ?? Generic.Monitor(x)).DistinctBy(p => p.NodeId).ToList();
 
-    /// <summary>Rebuilds every table from the selected profiles. Monitors go in the top row; board, GPU, case and laptop in the bottom row.</summary>
+    /// <summary>Rebuilds every table from the selected profiles. Monitors go in the top row; board, GPU, case and computer in the bottom row.</summary>
     public static void Compose(HwSelection sel, HwState? data)
     {
         Nodes.Clear(); Ports.Clear(); Hubs.Clear(); Adjacent.Clear(); DirGroups.Clear(); Ident.Clear(); Transparent.Clear(); Ignore.Clear();
@@ -241,7 +270,7 @@ public static class Desk
         Gpu = sel.gpu == Generic.Id ? (data != null ? Generic.Gpu(data) : null)
             : Resolve(sel.gpu, "gpu", data, true) ?? (sel.gpu == null && data != null ? Generic.Gpu(data) : null);
         Case = Resolve(sel.@case, "case", data, false);
-        Laptop = Resolve(sel.laptop, "laptop", data, false);
+        Computer = Resolve(sel.computer ?? sel.laptop, "computer", data, false);
         Monitors = ResolveMonitors(sel, data);
 
         double x = 30, right = 0;
@@ -258,7 +287,7 @@ public static class Desk
             x += p.Size[0] + 30;
             if (p == Board) BtX = x;
         }
-        if (Laptop != null) { Add(Laptop, x, BottomRowY); x += Laptop.Size[0] + 30; }
+        if (Computer != null) { Add(Computer, x, BottomRowY); x += Computer.Size[0] + 30; }
         Devices = [];
         foreach (var entry in sel.devices ?? [])
         {

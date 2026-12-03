@@ -1,0 +1,19 @@
+{
+  "id": "nvidia-rtx-40",
+  "kind": "gpu",
+  "nodeId": "gpu",
+  "name": "RTX 40-series (family template)",
+  "sub": "GPU bracket: 3× DP + 1× HDMI typical for the family; many cards use 2× DP + 2× HDMI",
+  "unverified": true,
+  "size": [330,150],
+  "cuts": [
+    [16,80,298,56]
+  ],
+  "match": {"gpuName":"RTX 40"},
+  "ports": [
+    {"id":"g40dp1","label":"DP 1","kind":"dp","x":60,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 1.4a","spec":{"video":"DisplayPort 1.4a HBR3","videoGbps":25.92}},
+    {"id":"g40dp2","label":"DP 2","kind":"dp","x":132,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 1.4a","spec":{"video":"DisplayPort 1.4a HBR3","videoGbps":25.92}},
+    {"id":"g40dp3","label":"DP 3","kind":"dp","x":204,"y":106,"dir":"up","roles":["vout"],"sp":"DisplayPort 1.4a","spec":{"video":"DisplayPort 1.4a HBR3","videoGbps":25.92}},
+    {"id":"g40hdmi","label":"HDMI","kind":"hdmi","x":276,"y":106,"dir":"up","roles":["vout"],"sp":"HDMI 2.1","spec":{"video":"HDMI 2.1 FRL","videoGbps":42.67}}
+  ]
+}
