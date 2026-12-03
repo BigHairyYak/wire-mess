@@ -34,7 +34,10 @@ public sealed class ProfilePort
     public ProfileSpec? Spec { get; set; }
 }
 
-/// <summary>How a profile is recognised. All given fields must match (case-insensitive "contains").</summary>
+/// <summary>How a profile is recognised. All given fields must match (case-insensitive "contains").
+/// <c>variants</c> adds extra strings for the field the kind matches on (board product, GPU name, monitor name):
+/// the profile matches when the primary string or any variant matches. The longest matched string wins,
+/// so a per-model profile beats a family template that also matched.</summary>
 public sealed class ProfileMatch
 {
     public string? Manufacturer { get; set; }
@@ -43,6 +46,7 @@ public sealed class ProfileMatch
     public string? EdidMfg { get; set; }
     public string? EdidCode { get; set; }
     public string? Name { get; set; }
+    public List<string>? Variants { get; set; }
 }
 
 public sealed class ControllerDef
@@ -86,11 +90,11 @@ public sealed class DirGroupDef
     public bool Up { get; set; }
 }
 
-/// <summary>One piece of hardware as a data file: a board, GPU, case, monitor or laptop. See profiles/README.md.</summary>
+/// <summary>One piece of hardware as a data file: a board, GPU, case, monitor or computer. See profiles/README.md.</summary>
 public sealed class Profile
 {
     public string Id { get; set; } = "";
-    /// <summary>board, gpu, case, monitor, laptop or device (anything else with ports: single-board computers, hubs, docks).</summary>
+    /// <summary>board, gpu, case, monitor, computer (old spelling: laptop) or device (anything else with ports: single-board computers, hubs, docks).</summary>
     public string Kind { get; set; } = "";
     /// <summary>Node id used for drawing and, for monitors, in USB position keys ("dell:3"). Keep stable.</summary>
     public string NodeId { get; set; } = "";
@@ -128,7 +132,7 @@ public sealed class Catalog
 
     public static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
-    public IEnumerable<Profile> OfKind(string kind) => Profiles.Values.Where(p => p.Kind == kind).OrderBy(p => p.Name);
+    public IEnumerable<Profile> OfKind(string kind) => Profiles.Values.Where(p => Desk.IsComputerKind(kind) ? Desk.IsComputerKind(p.Kind) : p.Kind == kind).OrderBy(p => p.Name);
     public Profile? Get(string? id) => id != null && Profiles.TryGetValue(id, out var p) ? p : null;
 
     public static Catalog Load(string? userDir)

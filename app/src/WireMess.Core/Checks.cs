@@ -169,10 +169,10 @@ public static class Checks
             if (need > 0 && have < need)
                 Add(Level.Warn, $"{Pn(pin.Id)}: needs ~{need:0.#} W, {Pn(src.Id)} gives ~{have:0.#} W.", Category.Power, pin.Id, src.Id);
         }
-        bool IsLaptop(string s) => Desk.KindOf(Desk.Ports[s].Node) == "laptop";
+        bool IsComputer(string s) => Desk.IsComputerKind(Desk.KindOf(Desk.Ports[s].Node));
         bool IsMonC(string s) => Desk.Ports[s] is { F: "C" } q && q.Has("up") && q.Has("vin");
-        var lapC = w.Links.Count(l => l.T == "man" && (IsLaptop(l.A) && IsMonC(l.B) || IsLaptop(l.B) && IsMonC(l.A)));
-        if (lapC > 1) Add(Level.Info, $"{Desk.Laptop?.Name ?? "Laptop"}: charges from one monitor at a time.", Category.Power, Desk.Laptop != null ? ["n:" + Desk.Laptop.NodeId] : []);
+        var compC = w.Links.Count(l => l.T == "man" && (IsComputer(l.A) && IsMonC(l.B) || IsComputer(l.B) && IsMonC(l.A)));
+        if (compC > 1) Add(Level.Info, $"{Desk.Computer?.Name ?? "The computer"}: charges from one monitor at a time.", Category.Power, Desk.Computer != null ? ["n:" + Desk.Computer.NodeId] : []);
         var guesses = w.Links.Where(l => l.T != "bt").Sum(l => (Desk.Ports.ContainsKey(l.A) && !l.OkA ? 1 : 0) + (Desk.Ports.ContainsKey(l.B) && !l.OkB ? 1 : 0));
         if (guesses > 0)
             Add(Level.Info, $"{guesses} guessed cable end{(guesses > 1 ? "s" : "")}: click a gold ring to confirm.", Category.Compatibility,
@@ -267,7 +267,7 @@ public static class Checks
                 var hm = Desk.MonitorOf(dev.Id)!;
                 r.Note.Add($"Carries the picture (DisplayPort Alt Mode), the monitor's USB hub and up to 90 W of charging from the {Desk.Hubs[hm].Name}'s own supply.");
                 if (Desk.KindOf(host.Node) == "board") r.Note.Add($"The picture would come from the CPU's integrated graphics, not {Desk.GpuName}.");
-                if (Desk.KindOf(host.Node) == "laptop") r.Note.Add("Use a USB-C cable rated for video (USB 3/4 or Thunderbolt); a charge-only cable carries power but no picture.");
+                if (Desk.IsComputerKind(Desk.KindOf(host.Node))) r.Note.Add("Use a USB-C cable rated for video (USB 3/4 or Thunderbolt); a charge-only cable carries power but no picture.");
             }
             return r;
         }

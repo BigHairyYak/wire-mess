@@ -9,7 +9,7 @@ static class Program
 {
     /// <summary>Set by --shot: save a PNG of the window to this path once live data has arrived, then exit.</summary>
     public static string? ShotPath;
-    /// <summary>--shot window size (WxH) and starting tab index (0 Map, 1 Checks, 2 Power, 3 Cables).</summary>
+    /// <summary>--shot window size (WxH) and starting tab index (0 Map, 1 Checks, 2 Power, 3 Cables, 4 Hardware, 5 BIOS).</summary>
     public static (double w, double h)? ShotSize;
     public static int? ShotTab;
     /// <summary>--shot … TAB locate: show the first check that has a map location, as clicking it would.</summary>
@@ -81,7 +81,7 @@ static class Program
         var md = new Model { Data = Read(), Lay = GenericDemo ? Desk.DefaultLayout() : LayoutStore.Load(), Live = true };
         md.Rebuild();
         var sb = new StringBuilder();
-        sb.AppendLine($"profiles: board={Desk.Board?.Id} gpu={Desk.Gpu?.Id} case={Desk.Case?.Id} laptop={Desk.Laptop?.Id} monitors={string.Join(",", Desk.Monitors.Select(m => m.Id))}; catalog {Desk.Catalog.Profiles.Count}, errors {Desk.Catalog.Errors.Count}");
+        sb.AppendLine($"profiles: board={Desk.Board?.Id} gpu={Desk.Gpu?.Id} case={Desk.Case?.Id} computer={Desk.Computer?.Id} monitors={string.Join(",", Desk.Monitors.Select(m => m.Id))}; catalog {Desk.Catalog.Profiles.Count}, errors {Desk.Catalog.Errors.Count}");
         foreach (var r in md.Data!.Roots) sb.AppendLine($"  root {r.Id} = PCI {r.Pci} #{r.Ordinal} -> {Desk.RootController.GetValueOrDefault(r.Id)}");
         sb.AppendLine($"devices placed: {md.W.Devs.Count}, tray: {md.W.Tray.Count}, links: {md.W.Links.Count}, monitor hubs seen: {string.Join(",", md.W.Hubs.Keys)}");
         foreach (var d in md.W.Devs) sb.AppendLine($"  {d.Name} [{d.Key}] -> {d.Sock}{(d.Ok ? "" : " (guess)")} {d.Draw} mA");

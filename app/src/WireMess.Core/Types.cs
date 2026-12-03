@@ -110,7 +110,7 @@ public sealed class Layout
     public HwSelection? hw { get; set; }
     /// <summary>True once first-run video cable guesses have been added (so removing them doesn't bring them back).</summary>
     public bool seeded { get; set; }
-    /// <summary>Legacy (before profiles): MacBook model, pro or air. Read once to migrate into hw.laptop.</summary>
+    /// <summary>Legacy (before profiles): MacBook model, pro or air. Read once to migrate into hw.computer.</summary>
     public string? mac { get; set; }
     /// <summary>Logical USB position key to physical socket id.</summary>
     public Dictionary<string, MapEntry> portMap { get; set; } = [];

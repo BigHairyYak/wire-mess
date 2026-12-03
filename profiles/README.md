@@ -1,6 +1,6 @@
 # Hardware profiles
 
-A profile describes one piece of hardware: a motherboard, graphics card, case, monitor, laptop, or any other device with ports (a Raspberry Pi, a USB hub, a dock, a KVM switch). It lists the ports the app draws, what each port does, and how to recognise the hardware from what the operating system reports. The app composes the map from one board, one GPU, an optional case and laptop, and any number of monitors.
+A profile describes one piece of hardware: a motherboard, graphics card, case, monitor, computer (laptop, mini-PC), or any other device with ports (a Raspberry Pi, a USB hub, a dock, a KVM switch). It lists the ports the app draws, what each port does, and how to recognise the hardware from what the operating system reports. The app composes the map from one board, one GPU, an optional case and computer, and any number of monitors.
 
 When nothing here matches a machine's board, GPU or a monitor, the app builds a generic profile from what Windows reports instead (see docs/hardware-model.md). A real profile adds what Windows can't tell: socket positions and labels, GPU outputs, monitor hubs.
 
@@ -16,7 +16,7 @@ devices/    other hardware added with "Add a device": single-board computers, hu
 gpus/       one file per graphics card (or family with the same bracket)
 cases/      front I/O panels
 monitors/   one file per monitor model
-laptops/    one file per laptop model
+laptops/    one file per laptop model (the `computer` kind; the folder name is kept)
 devices.json  friendly names for USB devices, by VID:PID
 ```
 
@@ -25,14 +25,14 @@ devices.json  friendly names for USB devices, by VID:PID
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `id` | yes | Unique, lowercase, e.g. `dell-u4919dw`. Users' layouts refer to it, so don't rename it. |
-| `kind` | yes | `board`, `gpu`, `case`, `monitor`, `laptop` or `device` |
+| `kind` | yes | `board`, `gpu`, `case`, `monitor`, `computer` or `device`. Existing files with `kind: "laptop"` are still loaded and treated as the same kind; new profiles use `computer`. |
 | `unverified` | no | `true` when the port list comes from a spec sheet and the layout hasn't been checked against the manual. The app shows "layout not verified" next to it. Remove it once checked. |
 | `nodeId` | yes | Short id for the drawn panel. For monitors it is also the prefix of USB position keys (`dell:3`), so keep it stable. |
 | `name`, `sub` | yes | Title and subtitle drawn on the panel |
 | `size` | yes | `[width, height]` of the panel in canvas units. Rows are 172 (monitors) and 150–300 (bottom row) tall in the built-in profiles. |
 | `cuts` | no | Darker cut-outs inside the panel: `[x, y, w, h]`, relative to the panel |
 | `ports` | yes | The connectors, see below |
-| `match` | no | How to recognise the hardware, see below. Cases and laptops have none: the user picks them. |
+| `match` | no | How to recognise the hardware, see below. Cases and computers have none: the user picks them. |
 
 ## Ports
 
@@ -60,7 +60,11 @@ Coordinates are relative to the panel's top-left corner. Each port is one line i
 | gpu | `gpuName` | Display adapter names, "contains" |
 | monitor | `edidMfg` + `edidCode`, or `name` | EDID manufacturer and product code (exact), or the EDID name ("contains") |
 
+`variants` (optional, on any `match`): extra strings for the field the kind matches on (`product` for boards, `gpuName` for GPUs, `name` for monitors). The profile matches when the primary string or any variant is contained in the detected name. Use it when family members aren't spelled consistently; for chipsets like `B650` the substring match already covers `B650M`/`B650E`.
+
 The Hardware tab shows exactly what the machine reports, so you can copy the values from there.
+
+Some built-in profiles are family templates (e.g. `asrock-b650`, `gigabyte-z890`, `msi-b650`, `nvidia-rtx-40`): they match a whole series with a `unverified` typical port list so unsupported machines still get a decent drawing. A per-model profile always wins over a template, because the longest matched string wins.
 
 ## Board-only fields
 
@@ -77,7 +81,7 @@ USB 3 sockets appear as two controller ports (one for USB 3 devices, one for USB
 
 ## Devices
 
-A `device` profile is any other hardware with ports. It's drawn in the bottom row after the laptop. If it has a `hub` section (hubs, docks, USB switches) it works like a monitor's hub: drag the hub's plug onto its ▲ port once to identify it, and the devices behind it appear on its ▼ ports. A device that is its own computer (a Raspberry Pi) has `host` ports but no hub; Windows can't see what's plugged into it, so those cables are drawn by hand.
+A `device` profile is any other hardware with ports. It's drawn in the bottom row after the computer. If it has a `hub` section (hubs, docks, USB switches) it works like a monitor's hub: drag the hub's plug onto its ▲ port once to identify it, and the devices behind it appear on its ▼ ports. A device that is its own computer (a Raspberry Pi) has `host` ports but no hub; Windows can't see what's plugged into it, so those cables are drawn by hand.
 
 ## Monitor-only fields (also used by device hubs)
 

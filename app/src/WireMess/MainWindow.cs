@@ -14,8 +14,9 @@ using static WireMess.Ui.Dialogs;
 namespace WireMess;
 
 /// <summary>
-/// The app window: a top bar (live status, Add a device, Add a peripheral, Undo) over four tabs:
-/// Map (inspector + diagram), Checks (warnings), Power (per-hub and per-port load) and Cables (what each cable carries).
+/// The app window: a top bar (live status, Add a device, Add a peripheral, Undo) over six tabs:
+/// Map (inspector + diagram), Checks (warnings), Power (per-hub and per-port load), Cables (what each cable carries),
+/// Hardware (profiles) and BIOS (what the firmware setup should enable — read-only).
 /// </summary>
 public sealed class MainWindow : Window
 {
@@ -35,6 +36,7 @@ public sealed class MainWindow : Window
     readonly Grid cables = new() { Margin = new Thickness(0, 12, 0, 0) };
     readonly StackPanel toasts = new() { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(16), Spacing = 8, MaxWidth = 440 };
     readonly StackPanel hardware = new() { Margin = new Thickness(4, 12, 4, 24) };
+    readonly StackPanel bios = new() { Margin = new Thickness(4, 12, 4, 24) };
     bool buildingHardware;
     readonly Button undo = new() { Content = "Undo", IsEnabled = false }, addPeripheral = new() { Content = "Add a peripheral" }, addDevice = new() { Content = "Add a device" };
     readonly Button updateBtn = new() { Content = "Update", IsVisible = false };
@@ -204,6 +206,7 @@ public sealed class MainWindow : Window
             new TabItem { Header = "Power", Content = new ScrollViewer { Content = powerPage } },
             new TabItem { Header = "Cables", Content = new ScrollViewer { Content = cablePage } },
             new TabItem { Header = "Hardware", Content = new ScrollViewer { Content = hardware } },
+            new TabItem { Header = "BIOS", Content = new ScrollViewer { Content = bios } },
         };
         if (Program.ShotTab is int ti) tabs.SelectedIndex = ti;
 
@@ -313,6 +316,7 @@ public sealed class MainWindow : Window
         Inspect();
         undo.IsEnabled = history.Count > 0;
         HardwarePage();
+        BiosPage();
         statusDot.Fill = md.Live ? Pal.Ok : Pal.Mute;
         status.Text = md.Live ? $"Live · last change {md.DataTime:HH:mm:ss}" : OperatingSystem.IsWindows() ? "Reading this PC…" : "No hardware reader for this OS yet";
     }
@@ -380,7 +384,7 @@ public sealed class MainWindow : Window
                 var entry = (md.Lay.hw?.devices ?? []).FirstOrDefault(e => { var ps = e.Split('#'); return ps[0] == dev.P.Id && (ps.Length > 1 ? "-" + ps[1] : "") == node[dev.P.NodeId.Length..]; }) ?? dev.P.Id;
                 return (ly => ly.hw?.devices?.Remove(entry), "Delete device", null);
             }
-            if (Desk.Laptop?.NodeId == node) return (ly => ly.hw!.laptop = null, "Delete laptop", null);
+            if (Desk.Computer?.NodeId == node) return (ly => { ly.hw!.computer = null; ly.hw!.laptop = null; }, "Delete computer", null);
             if (Desk.Monitors.FirstOrDefault(m => m.NodeId == node) is { } mon)
                 return (ly => ly.hw!.monitors = Desk.Monitors.Where(m => m != mon && !Generic.Is(m)).Select(m => m.Id).ToList(), "Delete monitor", null);
             if (kind == "case") return (ly => ly.hw!.@case = null, "Delete case front", null);
@@ -589,7 +593,7 @@ public sealed class MainWindow : Window
         var sel = md.Lay.hw ??= new HwSelection();
         var data = md.Data;
         hardware.Children.Add(T("Hardware profiles", 24, semi: true));
-        hardware.Children.Add(Pad(T("The map is drawn from profiles: one data file per motherboard, graphics card, case, monitor and laptop, describing its ports and how Windows' USB controllers lead to them. Auto picks the profile that matches what Windows reports. Windows can't identify a case or a laptop, so choose those yourself.", 15, Pal.Mute), 0, 6, 0, 12));
+        hardware.Children.Add(Pad(T("The map is drawn from profiles: one data file per motherboard, graphics card, case, monitor and computer, describing its ports and how Windows' USB controllers lead to them. Auto picks the profile that matches what Windows reports. Windows can't identify a case or a computer, so choose those yourself.", 15, Pal.Mute), 0, 6, 0, 12));
 
         var grid = new Grid { ColumnDefinitions = new("170,320,*") };
         int row = 0;
@@ -645,7 +649,7 @@ public sealed class MainWindow : Window
         var gpuWhat = data != null && data.Gpus.Count > 0 ? string.Join(", ", data.Gpus) : "the graphics card";
         Slot("Graphics card", "gpu", sel.gpu, true, AutoStatus(Desk.Gpu, sel.gpu, gpuWhat), v => Commit(l => l.hw!.gpu = v, "Graphics card profile changed"));
         Slot("Case", "case", sel.@case, false, "", v => Commit(l => l.hw!.@case = v == "none" ? null : v, "Case changed"));
-        Slot("Laptop", "laptop", sel.laptop, false, "", v => Commit(l => l.hw!.laptop = v == "none" ? null : v, "Laptop changed"));
+        Slot("Computer", "computer", sel.computer ?? sel.laptop, false, "", v => Commit(l => { l.hw!.computer = v == "none" ? null : v; l.hw!.laptop = null; }, "Computer changed"));
 
         var autoMon = new CheckBox { Content = "Pick monitors automatically (the ones Windows sees)", IsChecked = sel.monitors == null, Margin = new Thickness(0, 10, 0, 4) };
         autoMon.IsCheckedChanged += (_, _) =>
@@ -764,6 +768,44 @@ public sealed class MainWindow : Window
         buildingHardware = false;
     }
 
+    /// <summary>The BIOS tab: read-only. No app can read or change firmware, so this compares what Windows sees with
+    /// what the map's profiles promise, and names the firmware settings that explain the gaps.</summary>
+    void BiosPage()
+    {
+        bios.Children.Clear();
+        bios.Children.Add(T("BIOS setup", 24, semi: true));
+        bios.Children.Add(Pad(T("Wire Mess can't read or change your BIOS. What it can do is compare what Windows sees right now with what the map's profiles promise, and name the firmware settings that explain the gaps. Check them in your board's firmware setup (usually Del or F2 at startup).", 15, Pal.Mute), 0, 6, 0, 12));
+        var data = md.Data;
+        if (data == null) { bios.Children.Add(T("Waiting for the first reading from Windows.", 15, Pal.Mute)); return; }
+        void Para(string s, IBrush? c = null)
+        {
+            var p = T(s, 14, c ?? Pal.Mute);
+            p.TextWrapping = TextWrapping.Wrap; p.MaxWidth = 900;
+            bios.Children.Add(Pad(p, 0, 6, 0, 0));
+        }
+        bios.Children.Add(Section("This board"));
+        bios.Children.Add(Rows([
+            ("Firmware reports", data.Board is { } b ? $"{b.Manufacturer} {b.Product}" : "unknown", Pal.Ink),
+            ("Board profile", Desk.Board is { } bp ? Desk.StripPc(bp.Name) + (bp.Unverified ? " — a family template: the port list is typical, not verified" : "") : "none", Pal.Ink),
+        ]));
+        bios.Children.Add(Section("USB controllers the firmware enables"));
+        foreach (var r in data.Roots)
+        {
+            var ps = data.RootPorts.Where(p => p.RootId == r.Id).ToList();
+            int u3 = ps.Count(p => p.Usb3), tc = ps.Count(p => p.TypeC), uc = ps.Count(p => p.UserConnectable);
+            bios.Children.Add(T($"PCI {r.Pci}{(r.Ordinal > 1 ? " #" + r.Ordinal : "")} · {ps.Count} port{(ps.Count == 1 ? "" : "s")} ({uc} on the outside) · {u3} USB 3 · {tc} Type-C — {(Desk.RootController.TryGetValue(r.Id, out var ck) ? $"{ck} ({Desk.Controller(r.Id)})" : "not in the board profile")}", 14, Pal.Ink));
+        }
+        if (data.RootPorts.Count(p => p.Usb3) == 0) Para("No USB 3 ports anywhere. If this machine has blue or Type-C sockets, USB 3 / XHCI is probably switched off in firmware setup.", Pal.Warn);
+        else Para("A rear socket missing from this list has its controller disabled in firmware, or the board profile maps the controllers wrong.", Pal.Mute);
+        if (Desk.Ports.Values.Any(p => p.Node != null && p.Kind == "tb"))
+            Para("Your board profile has Thunderbolt ports. If Thunderbolt devices don't appear in Windows, enable Thunderbolt / USB4 support (and wake-from-sleep) in firmware setup.", Pal.Mute);
+        if (data.Gpus.Count > 0)
+            Para("Graphics card present: enable Above 4G Decoding and Re-Size BAR so the CPU can use all of its memory.", Pal.Mute);
+        if (Desk.Ports.Values.Any(p => p.Node != null && Desk.KindOf(p.Node) == "board" && p.Has("vout")) && data.Gpus.Count > 0)
+            Para("Both the board's own video outputs and the graphics card are on the map: to run monitors on both at once, enable the CPU's iGPU (often called iGPU Multi-Monitor) in firmware setup.", Pal.Mute);
+        Para("Memory: set the XMP or EXPO profile in firmware setup to reach the RAM's rated speed — Windows only shows the speed it's running at.", Pal.Mute);
+    }
+
     /// <summary>The export dialog: id and name, a preview of what's included, then save to the user's profiles folder and reload.</summary>
     async Task ExportProfile(string slot)
     {
@@ -864,16 +906,16 @@ public sealed class MainWindow : Window
             }
             if (rows == 0) pcCard.Children.Add(T("Nothing plugged in.", 14, Pal.Mute));
         }
-        if (Desk.Laptop != null)
+        if (Desk.Computer != null)
         {
-            var lapNode = Desk.Laptop.NodeId;
-            var lapCard = Card(Desk.Laptop.Name);
-            lapCard.Children.Add(T("Cables as you've set them.", 14, Pal.Mute));
-            foreach (var l in W.Links.Where(l => new[] { l.A, l.B }.Any(s => Desk.Ports.TryGetValue(s, out var p) && p.Node == lapNode)))
+            var compNode = Desk.Computer.NodeId;
+            var compCard = Card(Desk.Computer.Name);
+            compCard.Children.Add(T("Cables as you've set them.", 14, Pal.Mute));
+            foreach (var l in W.Links.Where(l => new[] { l.A, l.B }.Any(s => Desk.Ports.TryGetValue(s, out var p) && p.Node == compNode)))
             {
-                var mp = Desk.Ports[l.A].Node == lapNode ? l.A : l.B;
+                var mp = Desk.Ports[l.A].Node == compNode ? l.A : l.B;
                 var o = World.OtherEnd(l, mp);
-                lapCard.Children.Add(T($"{Desk.Ports[mp].DisplayLabel} → {md.Pn(o)}: {Capabilities.Of(md, l).Get("Power")?.Detail}", 14, Pal.Mute));
+                compCard.Children.Add(T($"{Desk.Ports[mp].DisplayLabel} → {md.Pn(o)}: {Capabilities.Of(md, l).Get("Power")?.Detail}", 14, Pal.Mute));
             }
         }
 
@@ -1053,13 +1095,13 @@ public sealed class MainWindow : Window
         }, "Confirmed " + md.Pn(s));
     }
 
-    /// <summary>Puts hardware with its own ports on the map from a profile: a device, a monitor, another PC, or the laptop.</summary>
+    /// <summary>Puts hardware with its own ports on the map from a profile: a device, a monitor, another PC, or the computer.</summary>
     async Task AddDevice()
     {
         var kinds = new (string kind, string label)[]
         {
             ("device", "Device: single-board computer, hub, dock, USB switch"), ("hub", "USB hub: describe your own (ports, power, cable)"), ("monitor", "Monitor"),
-            ("pc", "PC: another desktop, from its motherboard"), ("laptop", "Laptop (replaces the current one)"),
+            ("pc", "PC: another desktop, from its motherboard"), ("computer", "Computer: laptop or mini-PC (replaces the current one)"),
         };
         var kindBox = new ComboBox { ItemsSource = kinds.Select(k => k.label).ToList(), SelectedIndex = 0, MinWidth = 420 };
         var modelLabel = T("Model", 14, Pal.Mute);
@@ -1185,7 +1227,7 @@ public sealed class MainWindow : Window
                         @case = caseBox.SelectedIndex > 0 ? cases[caseBox.SelectedIndex - 1].Id : null,
                     });
                     break;
-                case "laptop": hw.laptop = id; break;
+                case "computer": hw.computer = id; hw.laptop = null; break;
             }
         }, kind == "pc" ? $"Added {pcName}" : $"Added {prof.Name.Replace("PC · ", "")}");
     }

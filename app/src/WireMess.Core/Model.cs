@@ -85,7 +85,8 @@ public sealed class Model
 
     /// <summary>
     /// Normalises a loaded layout. Layouts saved before profiles existed have no hw selection; they all come from the
-    /// original desk, so they get that desk's case, laptop and monitor order.
+    /// original desk, so they get that desk's case, computer and monitor order. The old `laptop` spelling of the
+    /// computer slot is copied to `computer` and cleared so a re-save uses the new spelling.
     /// </summary>
     public static Layout Fill(Layout? l)
     {
@@ -102,11 +103,13 @@ public sealed class Model
             l.hw = new HwSelection
             {
                 @case = "fractal-terra",
-                laptop = l.mac == "air" ? "macbook-air" : "macbook-pro",
+                computer = l.mac == "air" ? "macbook-air" : "macbook-pro",
                 monitors = ["msi-mpg-491cqp", "dell-u4919dw"],
             };
             l.seeded = true;
         }
+        l.hw.computer ??= l.hw.laptop;
+        l.hw.laptop = null;
         l.mac = null;
         return l;
     }

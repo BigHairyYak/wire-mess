@@ -7,7 +7,7 @@ A live map of what's plugged into what on a Windows desk: the PC's back panel, G
 - **Direction markings:** ▲ upstream ports (cable to a computer) and ▼ downstream ports (plug devices in); arrows on cables point from the computer toward the device.
 - **Drag to re-cable:** move a cable end, place a device on the socket it's really in, or start a new cable from an empty socket. Every change shows its warnings before it's saved; Undo is there.
 
-Hardware is described by **profiles** in [`profiles/`](profiles/README.md): one data file per motherboard, graphics card, case, monitor and laptop, matched automatically to what the PC reports where possible. The built-in set covers the original desk: Gigabyte B650I AORUS ULTRA, RTX 5070 Ti, Fractal Terra, Dell U4919DW, MSI MPG 491CQP, MacBook Pro and Air. Adding hardware means adding a profile, not changing code.
+Hardware is described by **profiles** in [`profiles/`](profiles/README.md): one data file per motherboard, graphics card, case, monitor and computer (laptop, mini-PC), matched automatically to what the PC reports where possible. The built-in set covers the original desk: Gigabyte B650I AORUS ULTRA, RTX 5070 Ti, Fractal Terra, Dell U4919DW, MSI MPG 491CQP, MacBook Pro and Air. Adding hardware means adding a profile, not changing code.
 
 Planned work is in [TODO.md](TODO.md): daisy-chain planning, and power, bandwidth and hub optimisation.
 

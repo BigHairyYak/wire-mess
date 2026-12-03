@@ -4,7 +4,7 @@
 
 ## Warnings (`Checks.Warnings`)
 
-Warnings are recalculated every time the world is rebuilt. Bad and Warn levels count towards the number on the Checks tab; Info is shown but not counted. Each warning has a category, and the Checks tab shows one card per category. Each warning can also carry a `Focus`: the port ids it is about, or `n:` + a node id for a whole panel (a hub, a monitor, the laptop). The Checks tab uses it to show the problem on the map; give one whenever the warning is about something drawn. Messages are kept to one short line: name the thing, say what's wrong, and at most one clause on what to do.
+Warnings are recalculated every time the world is rebuilt. Bad and Warn levels count towards the number on the Checks tab; Info is shown but not counted. Each warning has a category, and the Checks tab shows one card per category. Each warning can also carry a `Focus`: the port ids it is about, or `n:` + a node id for a whole panel (a hub, a monitor, the computer). The Checks tab uses it to show the problem on the map; give one whenever the warning is about something drawn. Messages are kept to one short line: name the thing, say what's wrong, and at most one clause on what to do.
 
 - **Data:** USB links, bandwidth and interference: whether devices can talk to their computer at full speed.
 - **Power:** draw against each port's and hub's limits, power inputs, and charging.
@@ -16,7 +16,7 @@ Warnings are recalculated every time the world is rebuilt. Bad and Warn levels c
 | Bad | Power | The declared draw on a socket is over its `Limit` |
 | Warn | Power | The declared draw is above 80% of `Limit` |
 | Warn | Power | A power-only input (role `pin`, e.g. a Raspberry Pi's USB-C) is fed by a port that supplies less than it needs |
-| Info | Power | The laptop is on more than one monitor's USB-C |
+| Info | Power | The computer is on more than one monitor's USB-C |
 | Warn | Data | A wireless receiver is in a hub port whose neighbour is occupied (from `hub.adjacent`; the sentence comes from `hub.adjacentRule`) |
 | Info | Data | A hub is cabled to more than one computer, so its KVM / USB selection setting decides which one gets it |
 | Warn | Data | A USB 3 hub sits behind a USB 2.0 hub, which caps it at USB 2 speed |

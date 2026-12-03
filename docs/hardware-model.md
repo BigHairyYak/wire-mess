@@ -5,7 +5,7 @@ The hardware on the map comes from **profiles**: JSON files in the repo's `profi
 ## Loading and composing
 
 1. **Catalog** (`Core/Profiles.cs`). At start-up, `Catalog.Load` reads the profiles embedded in `WireMess.Core` (the `profiles/**/*.json` files, added as embedded resources by the project file) and then the user's profiles folder. A user profile with the same `id` replaces the built-in one. Files that fail to parse are listed in `Catalog.Errors` and shown on the Hardware tab; they don't stop the app.
-2. **Selection** (`Layout.hw`). The layout records which profile fills each slot: `board`, `gpu`, `case`, `laptop`, `monitors` (left to right). `null` means automatic for board, GPU and monitors, and empty for case and laptop. `"none"` leaves a slot empty on purpose.
+2. **Selection** (`Layout.hw`). The layout records which profile fills each slot: `board`, `gpu`, `case`, `computer` (`laptop` in older files), `monitors` (left to right). `null` means automatic for board, GPU and monitors, and empty for case and computer. `"none"` leaves a slot empty on purpose.
 3. **Compose** (`Desk.Compose`). Called at the start of every rebuild. It resolves the selection against the catalog and the latest hardware reading, places the panels, and fills the tables the rest of the app reads (`Desk.Nodes`, `Ports`, `Hubs`, `Specs`, `Native`, `Ident`, `Transparent`, `Ignore`, `DirGroups`, `Adjacent`, `Texts`).
 
 Composing every rebuild keeps everything consistent when the selection changes or a monitor appears. It is cheap: a few dozen ports.
@@ -17,7 +17,7 @@ Composing every rebuild keeps everything consistent when the selection changes o
 | Board | `hw.board` is null | SMBIOS manufacturer and product |
 | GPU | `hw.gpu` is null | Display adapter names |
 | Monitors | `hw.monitors` is null | Each real monitor Windows reports (software displays skipped), in the order it reports them, matched by EDID manufacturer + product code or name |
-| Case, laptop | never | The user picks them on the Hardware tab |
+| Case, computer | never | The user picks them on the Hardware tab |
 
 The first profile that matches wins. Profiles are tried in name order. When nothing matches, a generic profile is built instead (next section).
 
@@ -35,7 +35,7 @@ What a generic profile can't know: where sockets are on the back panel and what 
 
 ## Placement
 
-Monitors go in the top row (y = 30), left to right, 40 units apart. This PC's board, GPU and case go in the bottom row (y = 640), 30 apart, then the laptop, added devices, and each other PC's board, GPU and case.
+Monitors go in the top row (y = 30), left to right, 40 units apart. This PC's board, GPU and case go in the bottom row (y = 640), 30 apart, then the computer, added devices, and each other PC's board, GPU and case.
 
 The parts of one PC share a `Node.Group` (the PC's name) and a `GroupIndex` (0 for this PC, 1 and up for the others, in `hw.pcs` order). Panels are titled "Name · Model", the map draws a coloured bar above each PC's panels, and checks name a computer by its group (`Desk.ComputerName`). Only this PC (`Desk.OnThisPc`) is matched to Windows readings: the root-hub mapping, Bluetooth and "Windows sees this monitor" checks never apply to the other PCs, whose node ids carry a `-pc2`, `-pc3`… suffix so one profile can appear twice. The Bluetooth boxes start just right of the board, the "not placed" tray 208 units further right, and the canvas is widened if anything would fall off the right edge. Cable lanes stay in the band between the rows (`Routing.MidLaneTop`).
 
@@ -64,7 +64,7 @@ Root hub instance ids differ between machines, but the PCI ids of the controller
 
 Profile ports become `Port` objects in canvas coordinates. The roles (`host`, `up`, `vout`, `vin`, `aout`, `ain`) drive every compatibility rule, so a USB-C port on the PC and a USB-C port on a monitor behave in opposite directions even though they're drawn the same. `Port.Hub` is set automatically for a monitor's downstream ports, and `Port.F` (connector form) is derived from the shape.
 
-Code that needs to know what kind of hardware a port is on uses `Desk.KindOf(port.Node)` (`board`, `gpu`, `case`, `monitor`, `laptop`), never the node id. The only places node ids still matter are monitor keys (`dell:3`) and the legacy layout migration.
+Code that needs to know what kind of hardware a port is on uses `Desk.KindOf(port.Node)` (`board`, `gpu`, `case`, `monitor`, `computer`; files may still say `laptop`, which `Desk.IsComputerKind` treats as the same kind), never the node id. The only places node ids still matter are monitor keys (`dell:3`) and the legacy layout migration.
 
 ## Exporting
 

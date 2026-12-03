@@ -27,4 +27,9 @@ Suggest better arrangements, not just warn about the current one.
 ## Catalog
 
 - [ ] **Verify the catalog profiles.** Boards, monitors and devices marked `"unverified": true` have port lists from spec sheets and approximate layouts. Check each against its manual, fix positions and labels, add `usbMap` (boards) and `hub.ids` / `hub.usbMap` (monitors), then remove the flag.
-- [ ] **More hardware.** GPUs by partner bracket, popular laptops, docks and KVM switches by model.
+- [ ] **Family templates.** `asrock-b650`, `gigabyte-z890`, `msi-b650` and `nvidia-rtx-40` draw a typical port lineup for unsupported machines. Refine them from real reports, or add per-model profiles (which win by longest-match) as demand shows up.
+- [ ] **More hardware.** GPUs by partner bracket, popular computers (laptops, mini-PCs), docks and KVM switches by model.
+
+## BIOS tab
+
+- [ ] **Read more firmware-derived state.** The tab (docs/enhancements.md) currently shows board identity, per-controller USB counts and static reminders. Worth investigating what Windows exposes read-only: ReBAR / BAR size allocation for the GPU, Thunderbolt controller presence, BIOS/UEFI version from SMBIOS — all shown, nothing changed.
