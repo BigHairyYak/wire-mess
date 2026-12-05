@@ -1,8 +1,8 @@
 # Testing
 
-The `Tests` job in [ci-cd.md](ci-cd.md) discovers any `*Test.csproj` / `*Tests.csproj` under `app/` and runs `dotnet test` on it. While no test projects exist, the job passes with a notice — adding the first test project automatically puts tests in the merge gate with no workflow changes.
+The `Tests` job in [ci-cd.md](ci-cd.md) discovers any `*Test.csproj` / `*Tests.csproj` under `app/` and runs `dotnet test` on it.
 
-Framework: **xunit** (recommended when the first tests land — default template support in `dotnet new xunit`, first-class .NET 10 tooling). Run tests locally with:
+Framework: **xunit**. The first project is live: `app/tests/WireMess.Core.Tests` covers the pure update rules (`UpdateRules`: asset table, version ordering, build-output detection) and the EDID parser (`Edid.Parse`). Run tests locally with:
 
 ```powershell
 dotnet test app -c Release

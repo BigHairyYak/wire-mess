@@ -71,7 +71,16 @@ static class Program
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 
-    static HwState Read() => OperatingSystem.IsWindows() ? Platform.Windows.WindowsHardwareSource.Read() : new HwState();
+    /// <summary>The live hardware reader for this OS; null on an OS we don't ship.</summary>
+    public static IHardwareSource? CreateSource() =>
+        OperatingSystem.IsWindows() ? new Platform.Windows.WindowsHardwareSource() :
+        OperatingSystem.IsMacOS() ? new Platform.Mac.MacHardwareSource() :
+        OperatingSystem.IsLinux() ? new Platform.Linux.LinuxHardwareSource() : null;
+
+    static HwState Read() =>
+        OperatingSystem.IsWindows() ? Platform.Windows.WindowsHardwareSource.Read() :
+        OperatingSystem.IsMacOS() ? Platform.Mac.MacHardwareSource.Read() :
+        OperatingSystem.IsLinux() ? Platform.Linux.LinuxHardwareSource.Read() : new HwState();
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace();
 

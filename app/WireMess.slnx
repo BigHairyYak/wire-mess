@@ -3,4 +3,7 @@
     <Project Path="src/WireMess.Core/WireMess.Core.csproj" />
     <Project Path="src/WireMess/WireMess.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WireMess.Core.Tests/WireMess.Core.Tests.csproj" />
+  </Folder>
 </Solution>

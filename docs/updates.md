@@ -1,6 +1,6 @@
 # App updates
 
-Wire Mess updates itself from this repository's GitHub Releases. The app is a single self-contained exe, so "installing an update" is "download the new exe and swap it for the one that's running".
+Wire Mess updates itself from this repository's GitHub Releases on Windows, macOS and Linux. Each build downloads the release asset that matches its OS and CPU architecture and swaps it in for the running binary: on Windows the single exe, on macOS the `Wire Mess.app` zip (whole bundle replaced), on Linux the single-binary tar.gz.
 
 ## Where the version comes from
 
@@ -16,7 +16,8 @@ Tags can be made by hand, but merging a PR into `master` normally tags itself: `
 
 - Endpoint: `GET https://api.github.com/repos/BigHairyYak/wire-mess/releases/latest` (no auth; requests carry a `wire-mess` user agent). Unauthenticated GitHub allows 60 requests/hour per IP, so the app only checks on startup and then every 12 hours.
 - The update is considered available when the release tag parses as a version and is newer than the running one. A `0.0.0` dev build always treats itself as behind — it can't know where it sits relative to releases — so a packaged dev build will keep offering the latest release.
-- Results and settings are kept in `%APPDATA%\Wire Mess\update.json`: `lastCheck`, `dismissed` (the tag the user said "Later" to), `disabled`.
+- The asset must match this machine (`UpdateRules.AssetFor`): `Wire Mess.exe` (Windows), `WireMess-macos-arm64.zip` / `WireMess-macos-x64.zip`, `WireMess-linux-x64.tar.gz`. Releases without a matching asset are ignored.
+- Results and settings are kept in `update.json` in the app data folder (Windows `%APPDATA%\Wire Mess`, macOS `~/Library/Application Support/Wire Mess`, Linux `~/.config/Wire Mess`; `WIREMESS_DATA` overrides): `lastCheck`, `dismissed` (the tag the user said "Later" to), `disabled`.
 
 ## The UI
 
@@ -26,14 +27,20 @@ Tags can be made by hand, but merging a PR into `master` normally tags itself: `
 
 ## Installing
 
-1. The new exe downloads to `%APPDATA%\Wire Mess\update\Wire Mess.exe` and is sanity-checked (≥ 1 MB, starts with `MZ`).
-2. Windows won't let a running exe be overwritten, but it will let it be renamed — the same trick `build.ps1` uses. `Wire Mess.exe` becomes `Wire Mess.old-<timestamp>.exe`, the download is moved into its place, the new exe is started and this one exits. If the second move fails, the first is undone.
+The asset downloads to `update\` in the data folder and is sanity-checked by format: ≥ 1 MB, and a PE `MZ` header (exe), a `PK` zip containing `Wire Mess.app/Contents/MacOS/Wire Mess`, or a gzip tar holding the `Wire Mess` binary. Then `Updater.InstallAndRestart` swaps and relaunches per OS:
+
+- **Windows:** won't let a running exe be overwritten, but will let it be renamed — the same trick `build.ps1` uses. `Wire Mess.exe` becomes `Wire Mess.old-<timestamp>.exe`, the download moves into its place, the old copy is deleted, the new exe starts and this one exits. If the second move fails, the first is undone.
+- **Linux:** same rename-move, then `File.SetUnixFileMode` restores `rwxr-xr-x` on the new binary (the download lost the bit), delete old, relaunch.
+- **macOS:** the whole `Wire Mess.app` is the unit. The running bundle is renamed to `Wire Mess.old-<timestamp>.app`, the zip is unpacked and copied back to the original path, the inner binary is chmod'ed, the new bundle starts, and this one exits. The old bundle can't be deleted while it's the running app's, so it stays until the next launch, when `CleanOld` removes every `Wire Mess.old-*` left behind.
+
+If the download or swap fails, the update dialog keeps itself open, says why, and points at the release page (`…/releases/tag/<tag>`) for a manual download.
 
 ## When updates are off
 
 Updates only make sense for the packaged single file, so the whole feature is inactive when:
 
-- the running exe isn't named `Wire Mess.exe` (a `dotnet run` build),
+- the running file isn't the installed binary (`Wire Mess.exe` / `Wire Mess`) or sits under a `bin\Release`/`bin\Debug` dir (a `dotnet run` apphost carries the same name, so the directory decides),
+- there is no asset for this OS/architecture in `UpdateRules.AssetFor`,
 - `--generic` (the demo mode that saves nothing),
 - `--noupdate` was passed on the command line,
 - the box on the Hardware tab unchecked automatic checks (manual "Check now" still works),
@@ -41,4 +48,4 @@ Updates only make sense for the packaged single file, so the whole feature is in
 
 ## Changing any of this
 
-The release workflow already publishes the exe as a release asset; nothing about the release format changes. If the repo moves, update `Updater.Repo`. If the asset stops being a single exe, `Updater.CheckAsync`'s asset pick and `Install` need to match whatever ships instead.
+The release workflow publishes all four assets; the names in `UpdateRules.AssetFor` are the contract between it and `Updater.Check` — change one, change the other (and `docs/updates.md` stays the place where both are written down). If the repo moves, update `Updater.Repo`. The pure rules (asset table, version ordering, build-output detection) live in `WireMess.Core/UpdateRules.cs` and are covered by `app/tests/WireMess.Core.Tests`.

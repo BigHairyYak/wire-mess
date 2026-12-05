@@ -69,9 +69,8 @@ public sealed class MainWindow : Window
         addDevice.Click += async (_, _) => await AddDevice();
         updateBtn.Click += async (_, _) => { if (updateInfo is { } i) await ShowUpdateDialog(i); };
 
-        if (OperatingSystem.IsWindows())
+        if ((source = Program.CreateSource()) != null)
         {
-            source = new Platform.Windows.WindowsHardwareSource();
             source.Updated += s => Dispatcher.UIThread.Post(() =>
             {
                 md.Data = s; md.DataTime = DateTime.Now; md.Live = true;
@@ -1353,13 +1352,12 @@ public sealed class MainWindow : Window
             {
                 var file = await Updater.Download(info, new Progress<double>(v => { bar.IsIndeterminate = false; bar.Value = v; status.Text = $"Downloading… {v:0}%"; }));
                 status.Text = "Swapping in the new version…";
-                w.Close();
                 Updater.InstallAndRestart(file);
             }
             catch (Exception e)
             {
                 bar.IsVisible = false;
-                status.Text = "Couldn't update: " + e.Message;
+                status.Text = "Couldn't update: " + e.Message + " — you can download it from " + Updater.ReleaseUrl(info.Tag);
                 go.IsEnabled = true;
                 later.IsEnabled = true;
             }

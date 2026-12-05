@@ -145,7 +145,8 @@ public sealed class World
             else w.Tray.Add(d);
         }
 
-        foreach (var e in usb.Where(e => e.Hub.StartsWith(@"USB\ROOT_HUB", StringComparison.OrdinalIgnoreCase)))
+        var rootIds = data?.Roots.Select(r => r.Id).ToHashSet() ?? [];
+        foreach (var e in usb.Where(e => rootIds.Contains(e.Hub)))
             Place(e, Desk.RootKey(e.Hub, e.Port), null);
 
         for (int i = 0; i < lay.devs.Count; i++)
