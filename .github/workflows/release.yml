@@ -92,7 +92,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Build (ad-hoc signed)
-        run: ./build.ps1 -Rid $RID -Version ${{ needs.version.outputs.version }}
+        run: ./build.ps1 -Rid ${{ env.RID }} -Version ${{ needs.version.outputs.version }}
         shell: pwsh
       - name: Sign with Developer ID and notarize
         if: env.APPLE_CERT_P12 != ''
