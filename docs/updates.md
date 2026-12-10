@@ -48,4 +48,4 @@ Updates only make sense for the packaged single file, so the whole feature is in
 
 ## Changing any of this
 
-The release workflow publishes all four assets; the names in `UpdateRules.AssetFor` are the contract between it and `Updater.Check` — change one, change the other (and `docs/updates.md` stays the place where both are written down). If the repo moves, update `Updater.Repo`. The pure rules (asset table, version ordering, build-output detection) live in `WireMess.Core/UpdateRules.cs` and are covered by `app/tests/WireMess.Core.Tests`.
+The release workflow publishes all four assets; the names in `UpdateRules.AssetFor` are the contract between it and `Updater.Check` — change one, change the other (and `docs/updates.md` stays the place where both are written down). Matching goes through `UpdateRules.AssetMatches`, which compares dot- and space-normalized names because GitHub rewrites spaces in uploaded asset names to dots (`Wire Mess.exe` → `Wire.Mess.exe`). If the repo moves, update `Updater.Repo`. The pure rules (asset table, version ordering, build-output detection) live in `WireMess.Core/UpdateRules.cs` and are covered by `app/tests/WireMess.Core.Tests`.

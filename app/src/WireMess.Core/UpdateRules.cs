@@ -24,6 +24,18 @@ public static class UpdateRules
     /// <summary>The file the installed app runs as on each OS.</summary>
     public static string InstalledName(string os) => os.ToLowerInvariant() == "windows" ? "Wire Mess.exe" : "Wire Mess";
 
+    /// <summary>
+    /// Whether a release asset name belongs to this OS's asset table. GitHub stores uploaded assets with spaces
+    /// turned into dots ("Wire Mess.exe" is published as "Wire.Mess.exe"), so the two names are compared with
+    /// dots and underscores mapped to a common character — that single rule covers every per-OS asset.
+    /// </summary>
+    public static bool AssetMatches(string assetName, string? expectedAsset)
+    {
+        if (expectedAsset == null) return false;
+        static string Normalize(string s) => s.Replace('.', '_').Replace(' ', '_');
+        return string.Equals(Normalize(assetName), Normalize(expectedAsset), StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>True when the running binary's path is not a dotnet build output dir, so a matching file name means a real install (not dotnet run). Backslashes and slashes both count.</summary>
     public static bool NotBuildOutput(string? processPath)
     {

@@ -29,6 +29,25 @@ public class UpdateRulesTests
         => Assert.Equal(expected, UpdateRules.InstalledName(os));
 
     [Theory]
+    // GitHub publishes uploaded assets with spaces replaced by dots: "Wire Mess.exe" ships as "Wire.Mess.exe".
+    [InlineData("Wire.Mess.exe", "windows", "x64", true)]
+    [InlineData("wire mess.exe", "windows", "x64", true)]
+    [InlineData("WIRE.MESS.EXE", "windows", "x64", true)]
+    [InlineData("WireMess-macos-arm64.zip", "macos", "arm64", true)]
+    [InlineData("WireMess-linux-x64.tar.gz", "linux", "x64", true)]
+    // other OSes' assets never match, and neither do near misses
+    [InlineData("Wire.Mess.exe", "linux", "x64", false)]
+    [InlineData("Wire Mess.exe", "macos", "arm64", false)]
+    [InlineData("WireMess-win-x64.zip", "windows", "x64", false)]
+    [InlineData("WireMess.exe", "windows", "x64", false)]
+    public void AssetMatches_survives_github_dot_renaming(string assetName, string os, string arch, bool expected)
+        => Assert.Equal(expected, UpdateRules.AssetMatches(assetName, UpdateRules.AssetFor(os, arch)));
+
+    [Fact]
+    public void AssetMatches_is_false_without_an_expected_asset()
+        => Assert.False(UpdateRules.AssetMatches("Wire.Mess.exe", null));
+
+    [Theory]
     [InlineData(@"C:\proj\app\src\WireMess\bin\Release\net10.0\Wire Mess.exe", false)]
     [InlineData(@"C:\proj\app\src\WireMess\bin\Debug\net10.0\Wire Mess.exe", false)]
     [InlineData("/home/u/wire-mess/app/src/WireMess/bin/Release/net10.0/Wire Mess", false)]

@@ -104,9 +104,8 @@ public static class Updater
                     var name = a.TryGetProperty("name", out var n) ? n.GetString() : null;
                     var dl = a.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null;
                     if (name == null || dl == null) continue;
-                    // Windows keeps the old Contains match; other platforms match the asset table exactly.
-                    bool hit = OperatingSystem.IsWindows() ? name.Contains(InstalledBinary, StringComparison.OrdinalIgnoreCase) : string.Equals(name, asset, StringComparison.OrdinalIgnoreCase);
-                    if (hit) { url = dl; break; }
+                    // GitHub turns spaces in uploaded asset names into dots, so compare on a normalized form.
+                    if (UpdateRules.AssetMatches(name, asset)) { url = dl; break; }
                 }
             if (tag.Length == 0 || url == null) return null;
             var s = Load();
