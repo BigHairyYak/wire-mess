@@ -1,10 +1,10 @@
 # CI/CD
 
-Three GitHub Actions workflows cover validation, release, and versioning. Everything runs on `windows-latest` except the auto-version job (git-only, runs on `ubuntu-latest`).
+Three GitHub Actions workflows cover validation, release, and versioning. CI builds run on all three shipping platforms; everything else runs on `windows-latest` except the auto-version job (git-only, runs on `ubuntu-latest`).
 
 ```
 feature/*  ──PR──▶  development  ──PR──▶  master  ──push──▶  auto-version.yml ──tag vX.Y.Z──▶  release.yml
-                   (build.yml runs)                                                 (Build Release, GitHub Release + exe)
+                    (build.yml runs)                                                 (Build Release, GitHub Release + 4 assets)
 ```
 
 ## `build.yml` — CI for every change
@@ -13,9 +13,9 @@ feature/*  ──PR──▶  development  ──PR──▶  master  ──push
 
 | Job | What it runs | Fails when |
 | --- | --- | --- |
-| `Build` | `dotnet build app -c Release` | Compilation errors |
+| `Build (windows/ubuntu/macos-latest)` | `dotnet build app -c Release` on each OS the app ships on | Compilation errors |
 | `Lint` | `dotnet format style app --verify-no-changes --severity error` and `dotnet format analyzers app --verify-no-changes --severity error` | Style or analyzer violations |
-| `Tests` | `dotnet test` on every `*Test.csproj` under `app/` | Test failures. Passes with a notice while no test projects exist yet (see [testing.md](testing.md)) |
+| `Tests` | `dotnet test` on every `*Test.csproj` under `app/` | Test failures. Passes with a notice while no test projects exist (see [testing.md](testing.md)) |
 | `Security` | `dotnet list app package --vulnerable --include-transitive` | A dependency with a known advisory |
 
 Run the same checks locally before pushing:
@@ -24,6 +24,7 @@ Run the same checks locally before pushing:
 dotnet build app -c Release
 dotnet format style app --verify-no-changes --severity error
 dotnet format analyzers app --verify-no-changes --severity error
+dotnet test app
 dotnet list app package --vulnerable --include-transitive
 ```
 
@@ -57,15 +58,25 @@ Logic, per merge:
 
 **Required repo secret — `AUTO_VERSION_TOKEN`:** GitHub blocks workflow runs triggered by events created with the default `GITHUB_TOKEN`, so a tag pushed by `auto-version.yml` with `GITHUB_TOKEN` will *not* start `release.yml`. Create a fine-grained PAT (scope: this repo, Contents: Read and write), store it as the repository secret `AUTO_VERSION_TOKEN`, and the tag push chains through. Without the secret the tag is still created (with a workflow warning) but you must re-run the release workflow manually.
 
-## `release.yml` — tag-triggered release (unchanged)
+## `release.yml` — tag-triggered release
 
-**Trigger:** push of a tag matching `v*` that must be exactly `vMAJOR.MINOR.PATCH`.
+**Trigger:** push of a tag matching `v*` — `vMAJOR.MINOR.PATCH`, optionally with a prerelease suffix (`v0.2.0-beta.1`, which marks the GitHub Release as a prerelease).
 
-Builds `.\build.ps1 -Version <tag>`, renders notes from `docs/RELEASE_TEMPLATE.md`, and publishes `dist/Wire Mess.exe` as a GitHub Release. Prerelease tags (`v0.2.0-beta.1`) are rejected here by design — prerelease builds are local only for now (see below).
+Four build jobs produce the assets the updater expects (docs/updates.md), each smoke-tested headless with `--dump` first:
+
+| Job | Runner | Artifact |
+| --- | --- | --- |
+| `Windows x64` | `windows-latest` | `Wire Mess.exe` |
+| `Linux x64` | `ubuntu-latest` | `WireMess-linux-x64.tar.gz` |
+| `macOS arm64` / `macOS x64` | `macos-latest` | `WireMess-macos-arm64.zip` / `WireMess-macos-x64.zip` |
+
+A `version` job validates the tag first and its `needs:` gate stops the builds on a bad tag. The `release` job collects the four artifacts and publishes them with notes from `docs/RELEASE_TEMPLATE.md`.
+
+**Optional macOS signing secrets:** without them the mac assets are ad-hoc signed only (Gatekeeper warns; `xattr -d com.apple.quarantine` or right-click-Open silences it). With all of `APPLE_CERT_P12` (base64 Developer ID certificate), `APPLE_CERT_PASSWORD`, `APPLE_SIGNING_IDENTITY` (e.g. `Developer ID Application: Name (TEAMID)`), `APPLE_API_KEY_P8` (base64 App Store Connect API key), `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`, the mac jobs re-sign with the Developer ID under hardened runtime, notarize with `notarytool`, staple, and re-zip. The signing steps are skipped (`if: env.APPLE_CERT_P12 != ''`) when no cert exists, so releases keep working before the Apple Developer account is wired up.
 
 ## Prerelease builds
 
-`.\build.ps1 -Version v0.2.0 -Prerelease beta.1` stamps `0.2.0-beta.1` into the exe. This is a local/testing convenience; the updater only tracks stable GitHub Releases, so prerelease exes still offer the latest stable update.
+`.\build.ps1 -Version v0.2.0 -Prerelease beta.1` stamps `0.2.0-beta.1`; a `v0.2.0-beta.1` tag releases all four assets marked as a GitHub prerelease. `UpdateRules.IsNewer` can't order prerelease tags, so a prerelease release is never offered to anyone as an update, and a prerelease build itself always sees the latest stable as newer — distribute prereleases by link, not through the updater.
 
 ## Branch protection (set once, in the repo's GitHub settings)
 
@@ -84,7 +95,14 @@ with `protection.json`:
 {
   "required_status_checks": {
     "strict": true,
-    "contexts": ["Build", "Lint", "Tests", "Security"]
+    "contexts": [
+      "Build (windows-latest)",
+      "Build (ubuntu-latest)",
+      "Build (macos-latest)",
+      "Lint",
+      "Tests",
+      "Security"
+    ]
   },
   "required_pull_request_reviews": { "required_approving_review_count": 1 },
   "enforce_admins": false,

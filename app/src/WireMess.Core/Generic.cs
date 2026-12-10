@@ -75,7 +75,7 @@ public static class Generic
             row++;
         }
         // Bluetooth links start at the socket of the Bluetooth adapter, if one sits on a root port
-        foreach (var e in data.Usb.Where(e => e.Cls.Contains("Bluetooth") && e.Hub.StartsWith(@"USB\ROOT_HUB", StringComparison.OrdinalIgnoreCase)))
+        foreach (var e in data.Usb.Where(e => e.Cls.Contains("Bluetooth") && data.Roots.Any(r => r.Id == e.Hub)))
         {
             var ri = roots.FindIndex(r => r.Id == e.Hub);
             if (ri >= 0 && p.UsbMap.TryGetValue($"c{ri + 1}:{e.Port}", out var bt)) { p.Bluetooth = bt.s; break; }

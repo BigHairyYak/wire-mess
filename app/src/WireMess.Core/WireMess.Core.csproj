@@ -11,4 +11,9 @@
     <EmbeddedResource Include="..\..\..\profiles\**\*.json" LogicalName="profiles/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- VEN:DEV → GPU name lookup for sysfs-only readers (docs/hardware-reader.md) -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\assets\gpu-names.json" LogicalName="gpu-names.json" />
+  </ItemGroup>
+
 </Project>

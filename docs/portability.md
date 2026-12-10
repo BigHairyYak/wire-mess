@@ -38,6 +38,23 @@ The rules in `Checks` don't name ports; they work from roles (`host`, `up`, `vou
 | Video capability and native modes | Port specs and monitor native mode (EDID gives the native mode) |
 | Wireless-receiver neighbours | Physical adjacency, which only a profile can supply |
 
+## Reading the hardware on each OS
+
+The live reader is split per OS behind one `IHardwareSource` (`Program.CreateSource` picks it; both readers poll once a second and push a diff, same as Windows):
+
+| | Windows | Linux | macOS |
+| --- | --- | --- | --- |
+| USB tree | Hub IOCTLs | sysfs (`/sys/bus/usb/devices`) | IOKit registry (`IOUSBHostDevice`/`IOUSBHostInterface`/`IOUSBHostController`) |
+| Root ports | IOCTLs | `usbN/portM` dirs (`mode`, `typec`) | `kUSBNumberOfPorts` (port names unavailable; empty root ports are synthesized) |
+| USB 3/2 companion pairing | `PORT_CONNECTOR_PROPERTIES` | — (two buses, see below) | — |
+| Board | `Win32_BaseBoard` (SMBIOS) | `dmi/id` | `IODeviceTree:/` (manufacturer/product) |
+| GPU | `Win32_VideoController` | PCI class `0x03` + `assets/gpu-names.json` (embedded VEN:DEV lookup) | IOKit `class-code` + same name table |
+| Monitor | WMI EDID | DRM connector EDID + `Edid.Parse` | `AppleDisplay` EDID/connector-type + `Edid.Parse` |
+| Bluetooth | connected/paired devices via WMI | adapters only (class `e0/01/01`) | adapters only (`IOBluetoothHostController`) |
+| Network | WMI | `NetworkInterface` + wireless dirs | `NetworkInterface` (`awdl`/`llw` filtered out) |
+
+Known gaps (recorded, not fixed): Linux shows a SuperSpeed device twice when it enumerates on both the USB2 and USB3 root (e.g. `2-1` and `3-1`), the TypeC/companion flags on both new platforms report `false`/`0`, and connected/paired Bluetooth devices need privileged APIs on both.
+
 ## Status
 
 Steps 2 and the controller part of 3 below are done: the hardware is described by profiles ([profiles/README.md](../profiles/README.md)), matched by SMBIOS board name, GPU name and EDID, and board profiles map USB controllers by PCI id so they work on any machine with the same board. The generic view (step 1) is also done: with no matching profile, the board is drawn as its USB controllers with USB 3/USB 2 halves merged into sockets, the GPU as one output per monitor, and each monitor by its reported input ([hardware-model.md](hardware-model.md#generic-profiles)). Exporting is done too: **Export as profile** on the Hardware tab (or `--export-profile`) turns the board, GPU or a monitor on the map, generic or real, plus what the user has taught it, into a profile file. All three steps of the approach below are now in place; what remains is building up the set of profiles.

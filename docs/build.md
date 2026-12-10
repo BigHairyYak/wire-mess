@@ -2,7 +2,7 @@
 
 ## Requirements
 
-You need Windows 10 or 11 (x64) and the .NET 10 SDK (`dotnet --list-sdks` should list a 10.x SDK). Nothing else is needed to build or run the app. Python 3 with Pillow is only needed to redraw the icon or to build the legacy web version.
+Any of Windows 10/11 (x64), macOS or Linux with the .NET 10 SDK (`dotnet --list-sdks` should list a 10.x SDK) can build every shipping target — publishing is cross-compilation. Only two things need a macOS host: ad-hoc codesigning and zipping the `.app` bundle (`build.ps1 -Rid osx-*` warns and skips them elsewhere). Python 3 with Pillow is only needed to redraw the icon or to build the legacy web version.
 
 ## Everyday commands
 
@@ -12,16 +12,28 @@ You need Windows 10 or 11 (x64) and the .NET 10 SDK (`dotnet --list-sdks` should
 | Run from source | `dotnet run --project app/src/WireMess` |
 | Publish the single exe | `.\build.ps1` (output: `dist\Wire Mess.exe`) |
 | Publish, then start it | `.\build.ps1 -Run` |
+| Publish macOS Apple Silicon | `.\build.ps1 -Rid osx-arm64` (output: `dist\osx-arm64\WireMess-macos-arm64.zip` holding `Wire Mess.app`) |
+| Publish macOS Intel | `.\build.ps1 -Rid osx-x64` |
+| Publish Linux x64 | `.\build.ps1 -Rid linux-x64` (output: `dist\linux-x64\WireMess-linux-x64.tar.gz`) |
+| Regenerate the macOS icon | `.\tools\make-icns.ps1` (rewrites `assets\icon.icns` from the PNGs inside `assets\wire-mess.ico`) |
 | Publish as a release build | `.\build.ps1 -Version v0.1.0` (stamps the version the updater compares against; the workflow does this from the release tag) |
-| Publish a prerelease build | `.\build.ps1 -Version v0.2.0 -Prerelease beta.1` (stamps `0.2.0-beta.1`; local testing only — the updater tracks stable releases only) |
+| Publish a prerelease build | `.\build.ps1 -Version v0.2.0 -Prerelease beta.1` (stamps `0.2.0-beta.1`; the updater only checks stable releases by default) |
 | Redraw the icon | `python tools/make_icon.py assets/wire-mess.ico` |
 | Build the legacy web version | `legacy\web\build.ps1` |
 
-`build.ps1` runs `dotnet publish` for `win-x64` as a self-contained single file with native libraries embedded and compression on, then removes the native `.pdb` files that Avalonia's Skia packages drop beside it. The result is about 48 MB.
+`build.ps1` runs `dotnet publish` for the chosen RID as a self-contained single file with native libraries embedded and compression on, then removes the native `.pdb` files that Avalonia's Skia packages drop beside it. The Windows exe is about 48 MB.
 
 If `dist\Wire Mess.exe` is running, Windows won't let the build overwrite it. It will let the file be renamed, though, so the script renames the running copy to `Wire Mess.old-<timestamp>.exe` and writes the new one in its place. Old copies are deleted on the next build once they're no longer running. A taskbar pin on `dist\Wire Mess.exe` keeps pointing at the newest build.
 
 Trimming is off. Avalonia, System.Management and the reflection-based JSON used for the layout file all need code the trimmer would remove.
+
+## macOS and Linux packages
+
+`-Rid osx-arm64` / `-Rid osx-x64` assemble an app bundle named `Wire Mess.app`: the single-file binary becomes `Contents/MacOS/Wire Mess` (so the updater can find the executable inside the zip), plus `Contents/Info.plist` (bundle id `com.bighairyyak.wire-mess`) and `Contents/Resources/icon.icns`. On a macOS host the bundle is codesigned: `build.ps1` ad-hoc signs it (`codesign --sign -`) with `assets/mac-entitlements.plist` so the .NET JIT works under hardened runtime, then zips it with `tar -a -c -f` (keeps the executable's permission bits). The release workflow replaces the ad-hoc signature with a Developer ID and notarizes when the `APPLE_*` secrets exist — without them Gatekeeper will warn on first launch (docs/ci-cd.md).
+
+`-Rid linux-x64` puts the single-file binary (kept executable inside the archive) into `WireMess-linux-x64.tar.gz`. Nothing is codesigned on Linux; the unpacked file just needs the executable bit, which the archive carries and the updater restores.
+
+The asset names are the contract the in-app updater checks against — see [updates.md](updates.md).
 
 ## Developer flags
 
